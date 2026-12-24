@@ -743,7 +743,7 @@ th.col-sticky {
     </div>
     <div class="modal-body">
       <div style="font-size: 0.95rem; color: #333; line-height: 1.5;">
-        確定要清除 <b id="clearMonthText">116 年 1 月</b> 的所有排班紀錄嗎？此操作僅清除當月排班內容，不會影響其他月份。
+        確定要清除 <b id="clearMonthText">116 年 1 月</b> 的所有排班紀錄與已存快取嗎？此操作僅清除當月內容，不會影響其他月份。
       </div>
     </div>
     <div class="modal-footer" style="display: flex; gap: 8px;">
@@ -1631,14 +1631,26 @@ function closeClearModal() {
 }
 
 function confirmClearMonth() {
+  const monthKey = getMonthKey();
   const mData = getCurrentMonthData();
   mData.schedule = {};
   mData.staffList.forEach(s => { mData.schedule[s.name] = {}; });
+
+  try {
+    const savedStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (savedStore[monthKey]) {
+      delete savedStore[monthKey];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStore));
+    }
+  } catch (e) {
+    console.error("清除快取失敗:", e);
+  }
+
   selectedAuditDetail = null;
   closeClearModal();
   initTable();
   runAudit();
-  showToast(`已清除 ${document.getElementById('yearSelect').value} 年 ${document.getElementById('monthSelect').value} 月排班表內容`);
+  showToast(`已清除 ${document.getElementById('yearSelect').value} 年 ${document.getElementById('monthSelect').value} 月排班表內容與快取`);
 }
 
 function shareOrExport() {
