@@ -3,428 +3,816 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
 <title>苗栗店 - 麥德加專業饅頭 輪休排班管理系統</title>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
 <style>
 :root {
-  --primary-bg: #f5f0eb;
-  --header-bg: #6e3a1e;
-  --header-text: #ffffff;
-  --table-header: #fef3c7;
-  --table-header-text: #78350f;
-  --border-color: #d1d5db;
-  --rest-bg: #dcfce7;
-  --rest-text: #166534;
-  --support-bg: #e0f2fe;
-  --support-text: #0369a1;
-  --fa-bg: #ffedd5;
-  --fa-text: #9a3412;
-  --shi-bg: #f3e8ff;
-  --shi-text: #6b21a8;
-  --helper-bg: #dbeafe;
-  --helper-text: #1e40af;
-  --shift-bg: #f3f4f6;
-  --shift-text: #1f2937;
-  --alert-bg: #fee2e2;
-  --alert-text: #991b1b;
-  --summary-bg: #fef9c3;
-  --summary-text: #713f12;
+  --primary-bg:#f5f0eb;
+  --header-bg:#6e3a1e;
+  --header-text:#ffffff;
+  --table-header:#fef3c7;
+  --table-header-text:#78350f;
+  --border-color:#d1d5db;
+  --rest-bg:#dcfce7;
+  --rest-text:#166534;
+  --support-bg:#e0f2fe;
+  --support-text:#0369a1;
+  --fa-bg:#ffedd5;
+  --fa-text:#9a3412;
+  --shi-bg:#f3e8ff;
+  --shi-text:#6b21a8;
+  --helper-bg:#dbeafe;
+  --helper-text:#1e40af;
+  --shift-bg:#f3f4f6;
+  --shift-text:#1f2937;
+  --alert-bg:#fee2e2;
+  --alert-text:#991b1b;
+  --summary-bg:#fef9c3;
+  --summary-text:#713f12;
+  --card-bg:#ffffff;
+  --body-text:#333333;
+  --sticky-bg:#ffffff;
 }
-
+@media (prefers-color-scheme: dark) {
+  :root {
+    --primary-bg:#1c1917;
+    --border-color:#57534e;
+    --card-bg:#292524;
+    --body-text:#e7e5e4;
+    --sticky-bg:#292524;
+    --table-header:#44403c;
+    --table-header-text:#fde68a;
+    --shift-bg:#3f3f46;
+    --shift-text:#f4f4f5;
+    --summary-bg:#422006;
+    --summary-text:#fde68a;
+  }
+}
 * {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Microsoft JhengHei",sans-serif;
 }
-
 body {
-  background-color: var(--primary-bg);
-  color: #333;
-  padding: 12px;
+  background-color:var(--primary-bg);
+  color:var(--body-text);
+  padding:12px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
-
+button,select,input {
+  min-height:40px;
+}
 .card {
-  background: var(--header-bg);
-  color: white;
-  padding: 16px;
-  border-radius: 10px;
-  margin-bottom: 14px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  background:var(--header-bg);
+  color:white;
+  padding:16px;
+  border-radius:10px;
+  margin-bottom:14px;
+  box-shadow:0 2px 6px rgba(0,0,0,.1);
 }
-
 .card h1 {
-  font-size: 1.25rem;
-  margin-bottom: 4px;
+  font-size:1.25rem;
+  margin-bottom:4px;
 }
-
 .card .subtitle {
-  font-size: 0.85rem;
-  opacity: 0.9;
-  margin-bottom: 12px;
+  font-size:.85rem;
+  opacity:.9;
+  margin-bottom:12px;
 }
-
 .date-selector {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.95rem;
-  margin-bottom: 12px;
-  background: rgba(255,255,255,0.15);
-  padding: 6px 12px;
-  border-radius: 6px;
-  width: fit-content;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:.95rem;
+  margin-bottom:12px;
+  background:rgba(255,255,255,.15);
+  padding:6px 12px;
+  border-radius:6px;
+  width:fit-content;
+  flex-wrap:wrap;
 }
-
 .date-selector select {
-  padding: 4px 8px;
-  border-radius: 4px;
-  border: none;
-  font-size: 0.95rem;
-  font-weight: bold;
-  color: #333;
-  background: #fff;
+  padding:4px 8px;
+  border-radius:4px;
+  border:none;
+  font-size:.95rem;
+  font-weight:bold;
+  color:#333;
+  background:#fff;
 }
-
 .btn-group {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
 }
-
 .btn {
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 0.88rem;
-  cursor: pointer;
-  letter-spacing: 0.5px;
+  padding:8px 14px;
+  border:none;
+  border-radius:6px;
+  font-weight:bold;
+  font-size:.88rem;
+  cursor:pointer;
+  letter-spacing:.5px;
+  min-height:40px;
 }
-
 .btn:active {
-  opacity: 0.85;
+  opacity:.85;
 }
-
-.btn-rule { background: #d97706; color: white; }
-.btn-add { background: #059669; color: white; }
-.btn-save { background: #2563eb; color: white; }
-.btn-clear { background: #dc2626; color: white; }
-.btn-export { background: #b45309; color: white; }
-
+.btn-rule {
+  background:#d97706;
+  color:white;
+}
+.btn-add {
+  background:#059669;
+  color:white;
+}
+.btn-save {
+  background:#2563eb;
+  color:white;
+}
+.btn-clear {
+  background:#dc2626;
+  color:white;
+}
+.btn-export {
+  background:#b45309;
+  color:white;
+}
+.btn-setting {
+  background:#0f766e;
+  color:white;
+}
+.setting-hint {
+  font-size:.88rem;
+  color:#57534e;
+  margin-bottom:12px;
+  line-height:1.5;
+}
+.setting-staff-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.setting-staff-btn {
+  background:#fffdf5;
+  border:1px solid #d6c48a;
+  border-radius:8px;
+  padding:10px 4px;
+  cursor:pointer;
+  font-weight:bold;
+  color:#6e3a1e;
+  font-size:.95rem;
+  min-height:56px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+}
+.setting-staff-btn:active {
+  background:#fef3c7;
+}
+.setting-staff-count {
+  font-size:.72rem;
+  font-weight:normal;
+  color:#78716c;
+}
+.setting-back-btn {
+  background:white;
+  border:1px solid #d1d5db;
+  border-radius:6px;
+  padding:8px 14px;
+  font-weight:bold;
+  cursor:pointer;
+  color:#6e3a1e;
+  min-height:40px;
+  margin-bottom:12px;
+}
+.setting-date-title {
+  font-size:1.05rem;
+  font-weight:bold;
+  color:#6e3a1e;
+  margin-bottom:4px;
+}
+.setting-date-info {
+  font-size:.88rem;
+  color:#57534e;
+  margin-bottom:12px;
+}
+.setting-date-grid {
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+  margin-bottom:12px;
+}
+.setting-date-btn {
+  background:white;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  padding:6px 2px;
+  cursor:pointer;
+  min-height:56px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1px;
+  color:#333;
+}
+.setting-date-btn:active {
+  opacity:.85;
+}
+.setting-date-num {
+  font-size:1.05rem;
+  font-weight:bold;
+  line-height:1.1;
+}
+.setting-date-week {
+  font-size:.68rem;
+  color:#78716c;
+  line-height:1.1;
+}
+.setting-date-mark {
+  font-size:.68rem;
+  font-weight:bold;
+  line-height:1.1;
+  min-height:.85em;
+  color:#78716c;
+}
+.setting-date-btn.is-weekend .setting-date-num {
+  color:#dc2626;
+}
+.setting-date-btn.is-rest {
+  background:var(--rest-bg);
+  border-color:#16a34a;
+  color:var(--rest-text);
+}
+.setting-date-btn.is-rest .setting-date-week {
+  color:var(--rest-text);
+}
+.setting-date-btn.is-rest .setting-date-mark {
+  color:var(--rest-text);
+}
+.setting-date-btn.is-support {
+  background:var(--support-bg);
+  border-color:#0284c7;
+  color:var(--support-text);
+}
+.setting-date-btn.is-support .setting-date-week {
+  color:var(--support-text);
+}
+.setting-date-btn.is-support .setting-date-mark {
+  color:var(--support-text);
+}
+.setting-date-btn.is-fa {
+  background:var(--fa-bg);
+  border-color:#ea580c;
+  color:var(--fa-text);
+}
+.setting-date-btn.is-fa .setting-date-week {
+  color:var(--fa-text);
+}
+.setting-date-btn.is-fa .setting-date-mark {
+  color:var(--fa-text);
+}
+.setting-date-btn.is-shi {
+  background:var(--shi-bg);
+  border-color:#9333ea;
+  color:var(--shi-text);
+}
+.setting-date-btn.is-shi .setting-date-week {
+  color:var(--shi-text);
+}
+.setting-date-btn.is-shi .setting-date-mark {
+  color:var(--shi-text);
+}
+.setting-date-btn.is-helper {
+  background:var(--helper-bg);
+  border-color:#2563eb;
+  color:var(--helper-text);
+}
+.setting-date-btn.is-helper .setting-date-week {
+  color:var(--helper-text);
+}
+.setting-date-btn.is-helper .setting-date-mark {
+  color:var(--helper-text);
+}
+.setting-date-btn.is-shift {
+  background:var(--shift-bg);
+  border-color:#6b7280;
+  color:var(--shift-text);
+}
+.setting-date-btn.is-shift .setting-date-week {
+  color:var(--shift-text);
+}
+.setting-date-btn.is-shift .setting-date-mark {
+  color:var(--shift-text);
+}
+.setting-date-btn.is-conflict {
+  background:var(--alert-bg);
+  border-color:#dc2626;
+  color:var(--alert-text);
+  box-shadow:inset 0 0 0 1px #dc2626;
+}
+.setting-date-btn.is-conflict .setting-date-week {
+  color:var(--alert-text);
+}
+.setting-date-btn.is-conflict .setting-date-mark {
+  color:var(--alert-text);
+}
+@media (max-width:380px) {
+  .setting-staff-grid {
+    grid-template-columns:repeat(2,1fr);
+  }
+  .setting-date-grid {
+    gap:4px;
+  }
+}
 .table-title-bar {
-  margin-bottom: 8px;
-  font-weight: bold;
-  color: #6e3a1e;
-  font-size: 1rem;
+  margin-bottom:8px;
+  font-weight:bold;
+  color:#6e3a1e;
+  font-size:1rem;
 }
-
+@media (prefers-color-scheme: dark) {
+  .table-title-bar {
+    color:#fbbf24;
+  }
+}
 .table-container {
-  overflow-x: auto;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  border: 1px solid var(--border-color);
+  overflow-x:auto;
+  background:var(--card-bg);
+  border-radius:8px;
+  box-shadow:0 2px 4px rgba(0,0,0,.05);
+  border:1px solid var(--border-color);
+  -webkit-overflow-scrolling:touch;
 }
-
 table {
-  border-collapse: collapse;
-  width: 100%;
-  text-align: center;
+  border-collapse:collapse;
+  width:100%;
+  text-align:center;
 }
-
-th, td {
-  border: 1px solid var(--border-color);
-  padding: 2px;
-  font-size: 0.78rem;
+th,td {
+  border:1px solid var(--border-color);
+  padding:2px;
+  font-size:.78rem;
 }
-
 th {
-  background: var(--table-header);
-  color: var(--table-header-text);
-  font-weight: bold;
-  white-space: nowrap;
-  padding: 5px 2px;
+  background:var(--table-header);
+  color:var(--table-header-text);
+  font-weight:bold;
+  white-space:nowrap;
+  padding:5px 2px;
 }
-
 .col-sticky {
-  position: sticky;
-  left: 0;
-  background: white;
-  z-index: 2;
-  font-weight: bold;
-  width: 78px !important;
-  min-width: 78px !important;
-  max-width: 78px !important;
-  box-shadow: 2px 0 4px rgba(0,0,0,0.05);
-  vertical-align: middle;
-  text-align: center;
-  padding: 4px 2px;
+  position:sticky;
+  left:0;
+  background:var(--sticky-bg);
+  z-index:2;
+  font-weight:bold;
+  width:78px!important;
+  min-width:78px!important;
+  max-width:78px!important;
+  box-shadow:2px 0 4px rgba(0,0,0,.05);
+  vertical-align:middle;
+  text-align:center;
+  padding:4px 2px;
 }
-
 .name-cell-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
 }
-
 .staff-name-text {
-  font-size: 0.82rem;
-  font-weight: bold;
-  color: #6e3a1e;
+  font-size:.82rem;
+  font-weight:bold;
+  color:#6e3a1e;
 }
-
+@media (prefers-color-scheme: dark) {
+  .staff-name-text {
+    color:#fbbf24;
+  }
+}
 .btn-query-rest {
-  background: #059669;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.68rem;
-  padding: 2px 6px;
-  cursor: pointer;
-  white-space: nowrap;
+  background:#059669;
+  color:white;
+  border:none;
+  border-radius:4px;
+  font-size:.68rem;
+  padding:2px 6px;
+  cursor:pointer;
+  white-space:nowrap;
+  min-height:32px;
+  min-width:44px;
 }
-
 .btn-query-rest.active {
-  background: #dc2626;
+  background:#dc2626;
 }
-
 th.col-sticky {
-  background: var(--table-header);
-  z-index: 3;
-  font-size: 0.75rem;
-  width: 78px !important;
-  min-width: 78px !important;
+  background:var(--table-header);
+  z-index:3;
+  font-size:.75rem;
 }
-
 .cell-cell {
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
-  min-width: 44px;
-  height: 50px;
-  vertical-align: middle;
-  text-align: center;
-  font-size: 0.74rem;
-  font-weight: bold;
-  line-height: 1.15;
-  white-space: pre-line;
-  word-break: break-all;
-  padding: 2px;
+  cursor:pointer;
+  user-select:none;
+  touch-action:manipulation;
+  min-width:44px;
+  height:50px;
+  vertical-align:middle;
+  text-align:center;
+  font-size:.74rem;
+  font-weight:bold;
+  line-height:1.15;
+  white-space:pre-line;
+  word-break:break-all;
+  padding:2px;
 }
-
-.cell-rest { background-color: var(--rest-bg) !important; color: var(--rest-text) !important; }
-.cell-support { background-color: var(--support-bg) !important; color: var(--support-text) !important; }
-.cell-fa { background-color: var(--fa-bg) !important; color: var(--fa-text) !important; }
-.cell-shi { background-color: var(--shi-bg) !important; color: var(--shi-text) !important; font-size: 0.85rem; }
-.cell-helper { background-color: var(--helper-bg) !important; color: var(--helper-text) !important; font-size: 0.78rem; }
-.cell-shift { background-color: var(--shift-bg) !important; color: var(--shift-text) !important; }
-.cell-conflict { background-color: var(--alert-bg) !important; color: var(--alert-text) !important; border: 2px solid #dc2626 !important; }
-
+.cell-rest {
+  background-color:var(--rest-bg)!important;
+  color:var(--rest-text)!important;
+}
+.cell-support {
+  background-color:var(--support-bg)!important;
+  color:var(--support-text)!important;
+}
+.cell-fa {
+  background-color:var(--fa-bg)!important;
+  color:var(--fa-text)!important;
+}
+.cell-shi {
+  background-color:var(--shi-bg)!important;
+  color:var(--shi-text)!important;
+  font-size:.85rem;
+}
+.cell-helper {
+  background-color:var(--helper-bg)!important;
+  color:var(--helper-text)!important;
+  font-size:.78rem;
+}
+.cell-shift {
+  background-color:var(--shift-bg)!important;
+  color:var(--shift-text)!important;
+}
+.cell-conflict {
+  background-color:var(--alert-bg)!important;
+  color:var(--alert-text)!important;
+  box-shadow:inset 0 0 0 2px #dc2626;
+}
 .cell-summary-col {
-  background-color: #f9fafb;
-  font-weight: bold;
-  color: #1f2937;
-  width: 80px !important;
-  min-width: 80px !important;
-  white-space: nowrap !important;
-  vertical-align: middle;
-  text-align: center;
+  background-color:#f9fafb;
+  font-weight:bold;
+  color:#1f2937;
+  width:80px!important;
+  min-width:80px!important;
+  white-space:nowrap!important;
+  vertical-align:middle;
+  text-align:center;
 }
-
+@media (prefers-color-scheme: dark) {
+  .cell-summary-col {
+    background-color:#3f3f46;
+    color:#f4f4f5;
+  }
+}
 .summary-row {
-  background-color: var(--summary-bg);
-  color: var(--summary-text);
-  font-weight: bold;
-  font-size: 0.76rem;
-  height: 36px;
+  background-color:var(--summary-bg);
+  color:var(--summary-text);
+  font-weight:bold;
+  font-size:.76rem;
+  height:36px;
 }
-
-.summary-row td { border: 1px solid var(--border-color); }
-
+.summary-row td {
+  border:1px solid var(--border-color);
+}
 .summary-cell-clickable {
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 0.15s ease;
+  cursor:pointer;
+  user-select:none;
+  transition:background-color .15s ease;
 }
-
-.summary-cell-clickable:hover { background-color: #fde047 !important; }
-
+.summary-cell-clickable:hover {
+  background-color:#fde047!important;
+  color:#713f12;
+}
 .summary-cell-selected {
-  background-color: #f59e0b !important;
-  color: #ffffff !important;
-  outline: 2px solid #6e3a1e;
-  outline-offset: -2px;
+  background-color:#f59e0b!important;
+  color:#ffffff!important;
+  outline:2px solid #6e3a1e;
+  outline-offset:-2px;
 }
-
-.weekend { color: #dc2626; }
-
-.audit-box {
-  margin-top: 14px;
-  background: white;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid var(--border-color);
-}
-
-.audit-title { font-weight: bold; color: #6e3a1e; margin-bottom: 6px; font-size: 0.92rem; }
-
 .audit-detail-card {
-  background: #fffbeb;
-  border: 1px solid #f59e0b;
-  border-radius: 8px;
-  padding: 10px 12px;
-  margin-bottom: 10px;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: #451a03;
+  background:#fffbeb;
+  border:1px solid #f59e0b;
+  border-radius:8px;
+  padding:10px 12px;
+  margin-bottom:10px;
+  font-size:.88rem;
+  line-height:1.5;
+  color:#451a03;
 }
-
-.audit-detail-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-weight: bold; }
-
+.audit-detail-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:4px;
+  font-weight:bold;
+}
 .audit-detail-close {
-  border: none;
-  background: #6e3a1e;
-  color: #fff;
-  border-radius: 4px;
-  padding: 2px 8px;
-  font-size: 0.78rem;
-  cursor: pointer;
-  white-space: nowrap;
+  border:none;
+  background:#6e3a1e;
+  color:#fff;
+  border-radius:4px;
+  padding:2px 8px;
+  font-size:.78rem;
+  cursor:pointer;
+  white-space:nowrap;
+  min-height:36px;
 }
-
-.audit-list { font-size: 0.85rem; line-height: 1.6; }
-.audit-item-error { color: #dc2626; font-weight: bold; }
-.audit-item-ok { color: #166534; }
-
+.weekend {
+  color:#dc2626;
+}
+.audit-box {
+  margin-top:14px;
+  background:var(--card-bg);
+  padding:12px;
+  border-radius:8px;
+  border:1px solid var(--border-color);
+}
+.audit-title {
+  font-weight:bold;
+  color:#6e3a1e;
+  margin-bottom:6px;
+  font-size:.92rem;
+}
+@media (prefers-color-scheme: dark) {
+  .audit-title {
+    color:#fbbf24;
+  }
+}
+.audit-list {
+  font-size:.85rem;
+  line-height:1.6;
+}
+.audit-item-error {
+  color:#dc2626;
+  font-weight:bold;
+}
+.audit-item-ok {
+  color:#166534;
+}
 .modal-overlay {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.5);
-  z-index: 1000;
-  justify-content: center;
-  align-items: center;
-  padding: 15px;
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,.5);
+  z-index:1000;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
 }
-
 .modal-content {
-  background: white;
-  border-radius: 10px;
-  width: 100%;
-  max-width: 480px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  background:white;
+  color:#333;
+  border-radius:10px;
+  width:100%;
+  max-width:480px;
+  max-height:90vh;
+  overflow-y:auto;
+  box-shadow:0 10px 25px rgba(0,0,0,.2);
 }
-
 .modal-header {
-  background: #6e3a1e;
-  color: white;
-  padding: 14px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
+  background:#6e3a1e;
+  color:white;
+  padding:14px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top-left-radius:10px;
+  border-top-right-radius:10px;
 }
-
-.modal-header h2 { font-size: 1.05rem; }
-
+.modal-header h2 {
+  font-size:1.05rem;
+}
 .modal-close {
-  background: none;
-  border: none;
-  color: white;
-  font-size: 1.1rem;
-  font-weight: bold;
-  cursor: pointer;
-  padding: 2px 6px;
+  background:none;
+  border:none;
+  color:white;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+  padding:6px 10px;
+  min-height:40px;
 }
-
-.modal-body { padding: 16px; }
-.rule-section { margin-bottom: 20px; }
-.rule-section-title { font-weight: bold; color: #333; margin-bottom: 8px; font-size: 0.95rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
-
+.modal-body {
+  padding:16px;
+}
+.rule-section {
+  margin-bottom:20px;
+}
+.rule-section-title {
+  font-weight:bold;
+  color:#333;
+  margin-bottom:8px;
+  font-size:.95rem;
+  border-bottom:1px solid #e5e7eb;
+  padding-bottom:4px;
+}
 .mutex-box {
-  background: #fffbeb;
-  border: 1px solid #fef3c7;
-  padding: 10px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
+  background:#fffbeb;
+  border:1px solid #fef3c7;
+  padding:10px;
+  border-radius:8px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:10px;
+  flex-wrap:wrap;
 }
-
-.mutex-box select { padding: 6px; border-radius: 4px; border: 1px solid #ccc; flex: 1; }
-.btn-add-mutex { background: #b45309; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-
+.mutex-box select {
+  padding:6px;
+  border-radius:4px;
+  border:1px solid #ccc;
+  flex:1;
+}
+.btn-add-mutex {
+  background:#b45309;
+  color:white;
+  border:none;
+  padding:6px 12px;
+  border-radius:6px;
+  font-weight:bold;
+  cursor:pointer;
+  white-space:nowrap;
+  min-height:40px;
+}
 .mutex-item {
-  background: #fee2e2;
-  color: #991b1b;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 6px;
+  background:#fee2e2;
+  color:#991b1b;
+  padding:6px 10px;
+  border-radius:6px;
+  font-size:.85rem;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:6px;
+  gap:8px;
 }
-
-.mutex-item .delete-btn { cursor: pointer; color: #dc2626; font-weight: bold; margin-left: 8px; padding: 2px 6px; background: rgba(255,255,255,0.6); border-radius: 4px; }
-
+.mutex-item .delete-btn {
+  cursor:pointer;
+  color:#dc2626;
+  font-weight:bold;
+  margin-left:8px;
+  padding:8px 10px;
+  background:rgba(255,255,255,.6);
+  border-radius:4px;
+  border:none;
+  min-height:36px;
+}
 .staff-target-card {
-  background: #fffdf5;
-  border: 1px solid #fef08a;
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-bottom: 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.9rem;
+  background:#fffdf5;
+  border:1px solid #fef08a;
+  padding:8px 12px;
+  border-radius:8px;
+  margin-bottom:8px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:.9rem;
+  flex-wrap:wrap;
+  gap:6px;
 }
-
-.staff-target-inputs { display: flex; align-items: center; gap: 4px; font-size: 0.85rem; }
-.staff-target-inputs select { padding: 4px; border: 1px solid #ccc; border-radius: 4px; background: white; }
-
-.btn-toggle-limit { padding: 3px 10px; border-radius: 4px; border: none; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
-.btn-toggle-on { background: #059669; color: white; }
-.btn-toggle-off { background: #9ca3af; color: white; }
-
-.modal-footer { padding: 12px 16px; background: #f9fafb; border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; }
-.btn-save-rules { width: 100%; background: #6e3a1e; color: white; border: none; padding: 10px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
-
-.print-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #ffffff; z-index: 2000; overflow: auto; padding: 10px; }
-.print-modal-toolbar { display: flex; justify-content: space-between; align-items: center; background: #6e3a1e; color: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; position: sticky; top: 0; z-index: 2001; }
-.print-preview-container { background: white; overflow-x: auto; border: 1px solid #ccc; padding: 10px; border-radius: 8px; }
-
-#pdfExportArea { position: absolute; left: -9999px; top: -9999px; width: 1500px !important; background: #ffffff; padding: 15px; box-sizing: border-box; }
-#pdfExportArea table { width: 100% !important; table-layout: auto !important; }
-#pdfExportArea .col-sticky { position: static !important; box-shadow: none !important; }
-#pdfExportArea .table-container { overflow: visible !important; border: none !important; box-shadow: none !important; }
-
+.staff-target-inputs {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  font-size:.85rem;
+  flex-wrap:wrap;
+}
+.staff-target-inputs select {
+  padding:4px;
+  border:1px solid #ccc;
+  border-radius:4px;
+  background:white;
+}
+.btn-toggle-limit {
+  padding:3px 10px;
+  border-radius:4px;
+  border:none;
+  font-size:.78rem;
+  font-weight:bold;
+  cursor:pointer;
+  min-height:36px;
+  min-width:44px;
+}
+.btn-toggle-on {
+  background:#059669;
+  color:white;
+}
+.btn-toggle-off {
+  background:#9ca3af;
+  color:white;
+}
+.modal-footer {
+  padding:12px 16px;
+  background:#f9fafb;
+  border-bottom-left-radius:10px;
+  border-bottom-right-radius:10px;
+}
+.btn-save-rules {
+  width:100%;
+  background:#6e3a1e;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  font-size:.95rem;
+  font-weight:bold;
+  cursor:pointer;
+  min-height:44px;
+}
+.print-modal-overlay {
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100vw;
+  height:100vh;
+  background:#ffffff;
+  z-index:2000;
+  overflow:auto;
+  padding:10px;
+}
+.print-modal-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:#6e3a1e;
+  color:white;
+  padding:10px 15px;
+  border-radius:8px;
+  margin-bottom:10px;
+  position:sticky;
+  top:0;
+  z-index:2001;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.print-preview-container {
+  background:white;
+  overflow-x:auto;
+  border:1px solid #ccc;
+  padding:10px;
+  border-radius:8px;
+}
+#pdfExportArea {
+  position:absolute;
+  left:-9999px;
+  top:-9999px;
+  width:1500px!important;
+  background:#ffffff;
+  padding:15px;
+  box-sizing:border-box;
+}
+#pdfExportArea table {
+  width:100%!important;
+  table-layout:auto!important;
+}
+#pdfExportArea .col-sticky {
+  position:static!important;
+  box-shadow:none!important;
+}
+#pdfExportArea .table-container {
+  overflow:visible!important;
+  border:none!important;
+  box-shadow:none!important;
+}
 .toast-msg {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #15803d;
-  color: white;
-  padding: 10px 20px;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 0.88rem;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-  z-index: 3000;
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#15803d;
+  color:white;
+  padding:10px 20px;
+  border-radius:20px;
+  font-weight:bold;
+  font-size:.88rem;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);
+  z-index:3000;
+  opacity:0;
+  transition:opacity .3s;
+  pointer-events:none;
+  text-align:center;
+  max-width:92vw;
 }
 </style>
 </head>
@@ -433,14 +821,13 @@ th.col-sticky {
 <div class="card">
   <h1>苗栗店 - 麥德加專業饅頭</h1>
   <div class="subtitle">智慧輪休排班與人力檢核系統</div>
-  
   <div class="date-selector">
-    民國 
-    <select id="yearSelect">
+    民國
+    <select id="yearSelect" aria-label="年份">
       <option value="116" selected>116</option>
       <option value="117">117</option>
     </select> 年
-    <select id="monthSelect">
+    <select id="monthSelect" aria-label="月份">
       <option value="1" selected>1</option>
       <option value="2">2</option>
       <option value="3">3</option>
@@ -455,8 +842,8 @@ th.col-sticky {
       <option value="12">12</option>
     </select> 月
   </div>
-
   <div class="btn-group">
+    <button class="btn btn-setting" onclick="openSettingModal()">日期排班</button>
     <button class="btn btn-rule" onclick="openRuleModal()">排班規則設定</button>
     <button class="btn btn-add" onclick="addNewStaff()">新增人員</button>
     <button class="btn btn-save" onclick="saveCurrentMonth()">儲存</button>
@@ -472,12 +859,8 @@ th.col-sticky {
 <div class="table-container" id="mainTableArea">
   <table id="scheduleTable">
     <thead>
-      <tr id="headerRowName">
-        <th class="col-sticky">姓名/日期</th>
-      </tr>
-      <tr id="headerRowDay">
-        <th class="col-sticky">星期</th>
-      </tr>
+      <tr id="headerRowName"><th class="col-sticky">姓名/日期</th></tr>
+      <tr id="headerRowDay"><th class="col-sticky">星期</th></tr>
     </thead>
     <tbody id="tableBody"></tbody>
     <tfoot id="tableFoot"></tfoot>
@@ -494,10 +877,10 @@ th.col-sticky {
 
 <div class="print-modal-overlay" id="printModal">
   <div class="print-modal-toolbar">
-    <span style="font-weight: bold; font-size: 0.9rem;">全畫面預覽</span>
+    <span style="font-weight:bold;font-size:.9rem;">全畫面預覽</span>
     <div>
-      <button onclick="downloadPDF()" style="padding: 6px 12px; background: #059669; color: white; border: none; border-radius: 4px; font-weight: bold; margin-right: 5px; cursor: pointer;">儲存為 PDF</button>
-      <button onclick="closePrintModal()" style="padding: 6px 12px; background: #dc2626; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer;">關閉</button>
+      <button onclick="downloadPDF()" style="padding:6px 12px;background:#059669;color:white;border:none;border-radius:4px;font-weight:bold;margin-right:5px;cursor:pointer;min-height:40px;">儲存為 PDF</button>
+      <button onclick="closePrintModal()" style="padding:6px 12px;background:#dc2626;color:white;border:none;border-radius:4px;font-weight:bold;cursor:pointer;min-height:40px;">關閉</button>
     </div>
   </div>
   <div class="print-preview-container" id="printPreviewContent"></div>
@@ -515,9 +898,9 @@ th.col-sticky {
       <div class="rule-section">
         <div class="rule-section-title">人員休假互斥規則（當月獨立）</div>
         <div class="mutex-box">
-          <select id="mutexA"></select>
+          <select id="mutexA" aria-label="互斥人員一"></select>
           與
-          <select id="mutexB"></select>
+          <select id="mutexB" aria-label="互斥人員二"></select>
           <button class="btn-add-mutex" onclick="addMutex()">新增互斥</button>
         </div>
         <div id="mutexList"></div>
@@ -533,840 +916,856 @@ th.col-sticky {
   </div>
 </div>
 
+<div class="modal-overlay" id="settingModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>日期排班（<span id="settingModalMonthLabel">116年1月</span>）</h2>
+      <button class="modal-close" onclick="closeSettingModal()">關閉</button>
+    </div>
+    <div class="modal-body">
+      <div id="settingStaffView">
+        <div class="setting-hint">點員工姓名，再選日期排班。</div>
+        <div class="setting-staff-grid" id="settingStaffGrid"></div>
+      </div>
+      <div id="settingDateView" style="display:none;">
+        <button type="button" class="setting-back-btn" onclick="backToSettingStaff()">返回員工</button>
+        <div class="setting-date-title" id="settingDateTitle"></div>
+        <div class="setting-date-info" id="settingDateInfo"></div>
+        <div class="setting-date-grid" id="settingDateGrid"></div>
+        <div class="setting-hint" id="settingCycleHint">點日期循環切換，主頁即時顯示。</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-save-rules" onclick="closeSettingModal()">完成</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="addStaffModal">
-  <div class="modal-content" style="max-width: 360px;">
+  <div class="modal-content" style="max-width:360px;">
     <div class="modal-header">
       <h2>新增人員</h2>
       <button class="modal-close" onclick="closeAddStaffModal()">關閉</button>
     </div>
     <div class="modal-body">
-      <div style="margin-bottom: 10px; font-weight: bold; color: #333;">請輸入新人員姓名（僅新增至當月）：</div>
-      <input type="text" id="newStaffNameInput" placeholder="請輸入姓名" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem;">
+      <div style="margin-bottom:10px;font-weight:bold;color:#333;">請輸入新人員姓名（僅新增至當月）：</div>
+      <input type="text" id="newStaffNameInput" placeholder="請輸入姓名" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:6px;font-size:1rem;">
     </div>
-    <div class="modal-footer" style="display: flex; gap: 8px;">
-      <button onclick="closeAddStaffModal()" style="flex: 1; padding: 10px; border: 1px solid #ccc; background: white; border-radius: 8px; font-weight: bold; cursor: pointer;">取消</button>
-      <button onclick="confirmAddNewStaff()" style="flex: 1; padding: 10px; border: none; background: #059669; color: white; border-radius: 8px; font-weight: bold; cursor: pointer;">確認新增</button>
+    <div class="modal-footer" style="display:flex;gap:8px;">
+      <button onclick="closeAddStaffModal()" style="flex:1;padding:10px;border:1px solid #ccc;background:white;border-radius:8px;font-weight:bold;cursor:pointer;min-height:44px;">取消</button>
+      <button onclick="confirmAddNewStaff()" style="flex:1;padding:10px;border:none;background:#059669;color:white;border-radius:8px;font-weight:bold;cursor:pointer;min-height:44px;">確認新增</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="clearConfirmModal">
-  <div class="modal-content" style="max-width: 360px;">
+  <div class="modal-content" style="max-width:360px;">
     <div class="modal-header">
       <h2>確認清除</h2>
       <button class="modal-close" onclick="closeClearModal()">關閉</button>
     </div>
     <div class="modal-body">
-      <div style="font-size: 0.95rem; color: #333; line-height: 1.5;">
+      <div style="font-size:.95rem;color:#333;line-height:1.5;">
         確定要清除 <b id="clearMonthText">116 年 1 月</b> 的所有排班紀錄與已存快取嗎？此操作僅清除當月內容，不會影響其他月份。
       </div>
     </div>
-    <div class="modal-footer" style="display: flex; gap: 8px;">
-      <button onclick="closeClearModal()" style="flex: 1; padding: 10px; border: 1px solid #ccc; background: white; border-radius: 8px; font-weight: bold; cursor: pointer;">取消</button>
-      <button onclick="confirmClearMonth()" style="flex: 1; padding: 10px; border: none; background: #dc2626; color: white; border-radius: 8px; font-weight: bold; cursor: pointer;">確認清除</button>
+    <div class="modal-footer" style="display:flex;gap:8px;">
+      <button onclick="closeClearModal()" style="flex:1;padding:10px;border:1px solid #ccc;background:white;border-radius:8px;font-weight:bold;cursor:pointer;min-height:44px;">取消</button>
+      <button onclick="confirmClearMonth()" style="flex:1;padding:10px;border:none;background:#dc2626;color:white;border-radius:8px;font-weight:bold;cursor:pointer;min-height:44px;">確認清除</button>
     </div>
   </div>
 </div>
 
 <script>
-const STORAGE_KEY = 'maidejia_miaoli_schedule_v1';
-
-function createDefaultStaffList() {
+function createDefaultStaffList(){
   return [
-    { name: "全明正", minRest: 6, maxRest: 6, enableLimits: true },
-    { name: "吳駿毅", minRest: 6, maxRest: 6, enableLimits: true },
-    { name: "阿文",   minRest: 6, maxRest: 6, enableLimits: true },
-    { name: "謝嘉昌", minRest: 6, maxRest: 6, enableLimits: false },
-    { name: "鐘孝謙", minRest: 6, maxRest: 6, enableLimits: true },
-    { name: "阿勳",   minRest: 6, maxRest: 6, enableLimits: true },
-    { name: "禹伯海", minRest: 6, maxRest: 6, enableLimits: false },
-    { name: "阿志",   minRest: 6, maxRest: 6, enableLimits: true },
-    { name: "阿明",   minRest: 6, maxRest: 6, enableLimits: false },
-    { name: "經理",   minRest: 6, maxRest: 6, enableLimits: false },
-    { name: "曉芳",   minRest: 6, maxRest: 6, enableLimits: false },
-    { name: "阿華",   minRest: 6, maxRest: 6, enableLimits: true }
+    { name:"全明正", minRest:6, maxRest:6, enableLimits:true },
+    { name:"吳駿毅", minRest:6, maxRest:6, enableLimits:true },
+    { name:"阿文",   minRest:6, maxRest:6, enableLimits:true },
+    { name:"謝嘉昌", minRest:6, maxRest:6, enableLimits:false },
+    { name:"鐘孝謙", minRest:6, maxRest:6, enableLimits:true },
+    { name:"阿勳",   minRest:6, maxRest:6, enableLimits:true },
+    { name:"禹伯海", minRest:6, maxRest:6, enableLimits:false },
+    { name:"阿志",   minRest:6, maxRest:6, enableLimits:true },
+    { name:"阿明",   minRest:6, maxRest:6, enableLimits:false },
+    { name:"經理",   minRest:6, maxRest:6, enableLimits:false },
+    { name:"曉芳",   minRest:6, maxRest:6, enableLimits:false },
+    { name:"阿華",   minRest:6, maxRest:6, enableLimits:true }
   ];
 }
-
-function createDefaultMutexRules() {
+function createDefaultMutexRules(){
   return [
-    { a: "全明正", b: "吳駿毅" },
-    { a: "鐘孝謙", b: "謝嘉昌" },
-    { a: "阿文",   b: "阿勳" }
+    { a:"全明正", b:"吳駿毅" },
+    { a:"鐘孝謙", b:"謝嘉昌" },
+    { a:"阿文",   b:"阿勳" }
   ];
 }
+var STORAGE_KEY = 'maidejia_miaoli_schedule_v1';
+var monthStore = {};
+var cellElements = {};
+var btnElements = {};
+var activeHighlightedStaff = null;
+var selectedAuditDetail = null;
+var lastCellClickAt = 0;
+var lastRenderError = '';
+var settingSelectedStaff = null;
+var weekDays = ["日","一","二","三","四","五","六"];
 
-let monthStore = {};
-let cellElements = {};
-let btnElements = {};
-let activeHighlightedStaff = null;
-let selectedAuditDetail = null;
-let lastCellClickAt = 0;
-let lastRenderError = '';
-const weekDays = ["日", "一", "二", "三", "四", "五", "六"];
-
-function getStaffShiftOptions(staffName) {
-  switch (staffName) {
-    case "全明正":
-    case "吳駿毅":
-      return ["", "休", "發"];
-    case "禹伯海":
-      return ["", "休", "05:00", "08:00"];
-    case "阿明":
-      return ["", "休", "03:00", "05:00", "10:00"];
-    case "鐘孝謙":
-      return ["", "休", "送貨", "外賣"];
-    case "阿文":
-    case "阿華":
-      return ["", "休", "送貨"];
-    case "曉芳":
-      return ["", "休", "02:30", "03:00"];
-    case "經理":
-      return ["", "支援"];
-    case "謝嘉昌":
-    case "阿勳":
-    case "阿志":
-    default:
-      return ["", "休"];
+function getStaffShiftOptions(staffName){
+  switch(staffName){
+    case "全明正": return ["","休","發"];
+    case "吳駿毅": return ["","休","發"];
+    case "禹伯海": return ["","休","05:00","08:00"];
+    case "阿明": return ["","休","03:00","05:00","10:00"];
+    case "鐘孝謙": return ["","休","送貨","外賣"];
+    case "阿文": return ["","休","送貨"];
+    case "阿華": return ["","休","送貨"];
+    case "曉芳": return ["","休","02:30","03:00"];
+    case "經理": return ["","支援"];
+    case "謝嘉昌": return ["","休"];
+    case "阿勳": return ["","休"];
+    case "阿志": return ["","休"];
+    default: return ["","休"];
   }
 }
-
-function showToast(msg) {
-  const t = document.getElementById('toastMsg');
-  t.innerText = msg;
-  t.style.opacity = '1';
-  setTimeout(() => { t.style.opacity = '0'; }, 2200);
+function showToast(msg){
+  var t=document.getElementById('toastMsg');
+  t.innerText=msg; t.style.opacity='1';
+  setTimeout(function(){ t.style.opacity='0'; },2200);
 }
-
-function loadAllFromStorage() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') monthStore = parsed;
+function escapeHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function loadAllFromStorage(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      var parsed=JSON.parse(raw);
+      if(parsed && typeof parsed==='object') monthStore=parsed;
     }
-  } catch (e) {
-    console.error("讀取儲存資料失敗:", e);
-    monthStore = {};
-  }
+  }catch(e){ console.error('讀取儲存資料失敗:',e); monthStore={}; }
 }
-
-function ensureMonthData(monthKey) {
-  if (!monthStore[monthKey] || typeof monthStore[monthKey] !== 'object') {
-    monthStore[monthKey] = {
-      schedule: {},
-      staffList: createDefaultStaffList(),
-      mutexRules: createDefaultMutexRules()
-    };
+function ensureMonthData(monthKey){
+  if(!monthStore[monthKey] || typeof monthStore[monthKey]!=='object'){
+    monthStore[monthKey]={ schedule:{}, staffList:createDefaultStaffList(), mutexRules:createDefaultMutexRules() };
   }
-  const m = monthStore[monthKey];
-  if (!m.schedule || typeof m.schedule !== 'object') m.schedule = {};
-  if (!Array.isArray(m.staffList) || m.staffList.length === 0) {
-    m.staffList = createDefaultStaffList();
+  var m=monthStore[monthKey];
+  if(!m.schedule || typeof m.schedule!=='object') m.schedule={};
+  if(!Array.isArray(m.staffList) || m.staffList.length===0){
+    m.staffList=createDefaultStaffList();
   } else {
-    m.staffList = m.staffList.filter(s => s && typeof s.name === 'string' && s.name.trim() !== '');
-    if (m.staffList.length === 0) m.staffList = createDefaultStaffList();
+    m.staffList=m.staffList.filter(function(st){ return st && typeof st.name==='string' && st.name.trim()!==''; });
+    if(m.staffList.length===0) m.staffList=createDefaultStaffList();
   }
-  if (!Array.isArray(m.mutexRules)) m.mutexRules = createDefaultMutexRules();
+  if(!Array.isArray(m.mutexRules)) m.mutexRules=createDefaultMutexRules();
   return m;
 }
-
-function getCurrentMonthData() {
-  return ensureMonthData(getMonthKey());
+function getMonthKey(){
+  var y=document.getElementById('yearSelect').value;
+  var m=document.getElementById('monthSelect').value;
+  return y+"_"+m;
 }
-
-function handleDateChange() {
-  lastRenderError = '';
-  selectedAuditDetail = null;
-  updateTitle();
-  initTable();
-  runAudit();
+function getCurrentMonthData(){ return ensureMonthData(getMonthKey()); }
+function updateTitle(){
+  document.getElementById('displayYear').innerText=document.getElementById('yearSelect').value;
+  document.getElementById('displayMonth').innerText=document.getElementById('monthSelect').value;
 }
-
-window.addEventListener('DOMContentLoaded', () => {
-  loadAllFromStorage();
-  handleDateChange();
-
-  document.getElementById('yearSelect').addEventListener('change', handleDateChange);
-  document.getElementById('monthSelect').addEventListener('change', handleDateChange);
-  document.getElementById('newStaffNameInput').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') confirmAddNewStaff();
-  });
-});
-
-function updateTitle() {
-  document.getElementById('displayYear').innerText = document.getElementById('yearSelect').value;
-  document.getElementById('displayMonth').innerText = document.getElementById('monthSelect').value;
+function getDaysInCurrentMonth(){
+  var rocYear=parseInt(document.getElementById('yearSelect').value,10);
+  var month=parseInt(document.getElementById('monthSelect').value,10);
+  return new Date(rocYear+1911, month, 0).getDate();
 }
-
-function getMonthKey() {
-  return `${document.getElementById('yearSelect').value}_${document.getElementById('monthSelect').value}`;
+function getStartDayOfWeek(){
+  var rocYear=parseInt(document.getElementById('yearSelect').value,10);
+  var month=parseInt(document.getElementById('monthSelect').value,10);
+  return new Date(rocYear+1911, month-1, 1).getDay();
 }
-
-function getDaysInCurrentMonth() {
-  const rocYear = parseInt(document.getElementById('yearSelect').value, 10);
-  const month = parseInt(document.getElementById('monthSelect').value, 10);
-  return new Date(rocYear + 1911, month, 0).getDate();
+function isShiAutoTriggered(staffName, day){
+  if(staffName!=='吳駿毅'&&staffName!=='全明正'){ return false; }
+  var sched=getCurrentMonthData().schedule;
+  var partnerName=(staffName==='吳駿毅')?'全明正':'吳駿毅';
+  var partnerToday=(sched[partnerName]&&sched[partnerName][day])?sched[partnerName][day]:"";
+  var partnerYesterday=day>1 ? ((sched[partnerName]&&sched[partnerName][day-1])?sched[partnerName][day-1]:"") : "";
+  return partnerToday==='休'||partnerYesterday==='休';
 }
-
-function getStartDayOfWeek() {
-  const rocYear = parseInt(document.getElementById('yearSelect').value, 10);
-  const month = parseInt(document.getElementById('monthSelect').value, 10);
-  return new Date(rocYear + 1911, month - 1, 1).getDay();
-}
-
-function getEffectiveCellValue(staffName, day) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const rawVal = (sched[staffName] && sched[staffName][day]) ? sched[staffName][day] : "";
-  if (rawVal !== "") return rawVal;
-
-  if (staffName === '吳駿毅' || staffName === '全明正') {
-    const partnerName = (staffName === '吳駿毅') ? '全明正' : '吳駿毅';
-    const partnerToday = (sched[partnerName] && sched[partnerName][day]) ? sched[partnerName][day] : "";
-    const partnerYesterday = day > 1
-      ? ((sched[partnerName] && sched[partnerName][day - 1]) ? sched[partnerName][day - 1] : "")
-      : "";
-    if (partnerToday === '休' || partnerYesterday === '休') return '師';
+function getAutoCellValue(staffName, day){
+  var sched=getCurrentMonthData().schedule;
+  if(isShiAutoTriggered(staffName, day)){ return '師'; }
+  if(staffName==='阿勳'&&day<=15){
+    var awenToday=(sched['阿文']&&sched['阿文'][day])?sched['阿文'][day]:"";
+    if(awenToday==='休'){ return '助手'; }
   }
-
-  if (staffName === '阿勳' && day <= 15) {
-    const awenToday = (sched['阿文'] && sched['阿文'][day]) ? sched['阿文'][day] : "";
-    if (awenToday === '休') return '助手';
+  if(staffName==='阿文'&&day>=16){
+    var ahxunToday=(sched['阿勳']&&sched['阿勳'][day])?sched['阿勳'][day]:"";
+    if(ahxunToday==='休'){ return '助手'; }
   }
-
-  if (staffName === '阿文' && day >= 16) {
-    const ahxunToday = (sched['阿勳'] && sched['阿勳'][day]) ? sched['阿勳'][day] : "";
-    if (ahxunToday === '休') return '助手';
-  }
-
   return "";
 }
-
-function getStaffCurrentRestDays(staffName) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const daysInMonth = getDaysInCurrentMonth();
-  let count = 0;
-  for (let d = 1; d <= daysInMonth; d++) {
-    const val = (sched[staffName] && sched[staffName][d]) ? sched[staffName][d] : "";
-    if (staffName === '經理') {
-      if (val === '支援') count++;
-    } else {
-      if (val === '休') count++;
-    }
+function getEffectiveCellValue(staffName, day){
+  var sched=getCurrentMonthData().schedule;
+  var rawVal=(sched[staffName]&&sched[staffName][day])?sched[staffName][day]:"";
+  // '__BLANK__' 是手動點回的空格，不被自動「師／助手」蓋掉；再點一次回到自動值
+  if(rawVal==='__BLANK__'){ return ""; }
+  if(rawVal!==""){ return rawVal; }
+  return getAutoCellValue(staffName, day);
+}
+// 主頁格子與「日期排班」共用同一個循環：依該員工選項依序切換，
+// 有自動「師／助手」時多一個手動空格步驟（例如 師→休→發→空格→師）
+function cycleCellValue(staff, day){
+  var sched=getCurrentMonthData().schedule;
+  if(!sched[staff.name] || typeof sched[staff.name]!=='object') sched[staff.name]={};
+  var val=sched[staff.name][day]||"";
+  var options=getStaffShiftOptions(staff.name);
+  var newVal;
+  if(val==='__BLANK__'){
+    // 空格再點：有自動值就回到自動值，沒有就直接進下一個選項，避免連點兩次都是空格
+    newVal=getAutoCellValue(staff.name, day) ? "" : options[1];
+  } else {
+    var idx=options.indexOf(val);
+    newVal=options[(idx+1)%options.length];
+    if(newVal==="" && getAutoCellValue(staff.name, day)){ newVal='__BLANK__'; }
+  }
+  if(staff.enableLimits&&(newVal==='休'||newVal==='支援')){
+    var currentRest=getStaffCurrentRestDays(staff.name);
+    var isAlreadyResting=(val==='休'||val==='支援');
+    if(staff.maxRest===0){ showToast(staff.name+" 最多休假 0 天，無法點選排休"); return false; }
+    if(!isAlreadyResting&&currentRest>=staff.maxRest){ showToast(staff.name+" 已達最多休假上限 ("+staff.maxRest+" 天)"); return false; }
+  }
+  sched[staff.name][day]=newVal;
+  return true;
+}
+function getStaffCurrentRestDays(staffName){
+  var mData=getCurrentMonthData(); var sched=mData.schedule;
+  var daysInMonth=getDaysInCurrentMonth(); var count=0;
+  for(var d=1; d<=daysInMonth; d++){
+    var val=(sched[staffName]&&sched[staffName][d])?sched[staffName][d]:"";
+    if(staffName==='經理'){ if(val==='支援') count++; }
+    else { if(val==='休') count++; }
   }
   return count;
 }
-
-function initTable() {
-  const headerRowName = document.getElementById('headerRowName');
-  const headerRowDay = document.getElementById('headerRowDay');
-  const tableBody = document.getElementById('tableBody');
-
-  headerRowName.innerHTML = '<th class="col-sticky">姓名/日期</th>';
-  headerRowDay.innerHTML = '<th class="col-sticky">星期</th>';
-  tableBody.innerHTML = '';
-  cellElements = {};
-  btnElements = {};
-  activeHighlightedStaff = null;
-
-  try {
-    const daysInMonth = getDaysInCurrentMonth();
-    const startDayOfWeek = getStartDayOfWeek();
-    const mData = getCurrentMonthData();
-    const sched = mData.schedule;
-    const staffList = mData.staffList;
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const dayOfWeek = weekDays[(startDayOfWeek + d - 1) % 7];
-      const isWeekend = (dayOfWeek === "六" || dayOfWeek === "日");
-      const thDay = document.createElement('th');
-      thDay.innerText = d;
-      if (isWeekend) thDay.classList.add('weekend');
-      headerRowName.appendChild(thDay);
-
-      const thW = document.createElement('th');
-      thW.innerText = dayOfWeek;
-      if (isWeekend) thW.classList.add('weekend');
-      headerRowDay.appendChild(thW);
-    }
-
-    const thRestName = document.createElement('th');
-    thRestName.innerText = '休假天數';
-    thRestName.style.width = '80px';
-    headerRowName.appendChild(thRestName);
-
-    const thRestDay = document.createElement('th');
-    thRestDay.innerText = '總計';
-    thRestDay.style.width = '80px';
-    headerRowDay.appendChild(thRestDay);
-
-    staffList.forEach(staff => {
-      if (!sched[staff.name] || typeof sched[staff.name] !== 'object') sched[staff.name] = {};
-      if (!cellElements[staff.name]) cellElements[staff.name] = {};
-
-      const tr = document.createElement('tr');
-      const tdName = document.createElement('td');
-      tdName.className = 'col-sticky';
-
-      const btnQuery = document.createElement('button');
-      btnQuery.className = 'btn-query-rest';
-      btnQuery.innerText = '可休';
-      btnElements[staff.name] = btnQuery;
-
-      const nameDiv = document.createElement('div');
-      nameDiv.className = 'name-cell-inner';
-      nameDiv.innerHTML = `<span class="staff-name-text">${staff.name}</span>`;
-      nameDiv.appendChild(btnQuery);
-      tdName.appendChild(nameDiv);
-      tr.appendChild(tdName);
-
-      btnQuery.addEventListener('click', (e) => {
-        e.stopPropagation();
-        activeHighlightedStaff = (activeHighlightedStaff === staff.name) ? null : staff.name;
-        refreshTableStyles();
-      });
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const td = document.createElement('td');
-        td.className = 'cell-cell';
-        cellElements[staff.name][d] = td;
-
-        updateCellDisplay(td, getEffectiveCellValue(staff.name, d), staff.name, d);
-
-        td.onclick = () => {
-          const now = Date.now();
-          if (now - lastCellClickAt < 120) return;
-          lastCellClickAt = now;
-
-          const val = sched[staff.name][d] || "";
-          const shiftsOptions = getStaffShiftOptions(staff.name);
-          const idx = shiftsOptions.indexOf(val);
-          const newVal = shiftsOptions[(idx + 1) % shiftsOptions.length];
-
-          if (staff.enableLimits && (newVal === '休' || newVal === '支援')) {
-            const currentRest = getStaffCurrentRestDays(staff.name);
-            const isAlreadyResting = (val === '休' || val === '支援');
-            if (staff.maxRest === 0) {
-              showToast(`${staff.name} 最多休假 0 天，無法點選排休`);
-              return;
-            }
-            if (!isAlreadyResting && currentRest >= staff.maxRest) {
-              showToast(`${staff.name} 已達最多休假上限 (${staff.maxRest} 天)`);
-              return;
-            }
-          }
-
-          sched[staff.name][d] = newVal;
-          refreshTableStyles();
-          runAudit();
-        };
-
-        tr.appendChild(td);
-      }
-
-      const tdRestCount = document.createElement('td');
-      tdRestCount.className = 'cell-summary-col';
-      tdRestCount.id = `rest_count_${staff.name}`;
-      tdRestCount.innerText = '0天';
-      tr.appendChild(tdRestCount);
-      tableBody.appendChild(tr);
+function initTable(){
+  var headerRowName=document.getElementById('headerRowName');
+  var headerRowDay=document.getElementById('headerRowDay');
+  var tableBody=document.getElementById('tableBody');
+  headerRowName.innerHTML='<th class="col-sticky">姓名/日期</th>';
+  headerRowDay.innerHTML='<th class="col-sticky">星期</th>';
+  tableBody.innerHTML='';
+  cellElements={}; btnElements={}; activeHighlightedStaff=null;
+  try{
+  var daysInMonth=getDaysInCurrentMonth();
+  var startDayOfWeek=getStartDayOfWeek();
+  var mData=getCurrentMonthData(); var sched=mData.schedule; var staffList=mData.staffList;
+  for(var d=1; d<=daysInMonth; d++){
+    var dayOfWeek=weekDays[(startDayOfWeek+d-1)%7];
+    var isWeekend=(dayOfWeek==="六"||dayOfWeek==="日");
+    var thDay=document.createElement('th'); thDay.innerText=d; if(isWeekend) thDay.classList.add('weekend'); headerRowName.appendChild(thDay);
+    var thW=document.createElement('th'); thW.innerText=dayOfWeek; if(isWeekend) thW.classList.add('weekend'); headerRowDay.appendChild(thW);
+  }
+  var thRestName=document.createElement('th'); thRestName.innerText='休假天數'; thRestName.style.width='80px'; headerRowName.appendChild(thRestName);
+  var thRestDay=document.createElement('th'); thRestDay.innerText='總計'; thRestDay.style.width='80px'; headerRowDay.appendChild(thRestDay);
+  staffList.forEach(function(staff){
+    if(!sched[staff.name] || typeof sched[staff.name]!=='object') sched[staff.name]={};
+    if(!cellElements[staff.name]) cellElements[staff.name]={};
+    var tr=document.createElement('tr');
+    var tdName=document.createElement('td'); tdName.className='col-sticky';
+    var btnQuery=document.createElement('button'); btnQuery.className='btn-query-rest'; btnQuery.innerText='可休'; btnQuery.type='button';
+    btnElements[staff.name]=btnQuery;
+    var nameDiv=document.createElement('div'); nameDiv.className='name-cell-inner';
+    var nameSpan=document.createElement('span'); nameSpan.className='staff-name-text'; nameSpan.innerText=staff.name;
+    nameDiv.appendChild(nameSpan); nameDiv.appendChild(btnQuery); tdName.appendChild(nameDiv); tr.appendChild(tdName);
+    btnQuery.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(activeHighlightedStaff===staff.name){ activeHighlightedStaff=null; } else { activeHighlightedStaff=staff.name; }
+      refreshTableStyles();
     });
-
-    initSummary();
-    updateSummary();
-  } catch (err) {
-    lastRenderError = err && err.message ? err.message : String(err);
-    console.error('initTable 失敗:', err);
+    for(var dd=1; dd<=daysInMonth; dd++){
+      (function(day){
+        var td=document.createElement('td'); td.className='cell-cell';
+        cellElements[staff.name][day]=td;
+        var currentVal=getEffectiveCellValue(staff.name, day);
+        updateCellDisplay(td, currentVal, staff.name, day);
+        td.onclick=function(){
+          var now=Date.now();
+          if(now-lastCellClickAt<120) return;
+          lastCellClickAt=now;
+          if(cycleCellValue(staff, day)){ refreshTableStyles(); runAudit(); }
+        };
+        tr.appendChild(td);
+      })(dd);
+    }
+    var tdRestCount=document.createElement('td'); tdRestCount.className='cell-summary-col'; tdRestCount.id='rest_count_'+staff.name; tdRestCount.innerText='0天'; tr.appendChild(tdRestCount);
+    tableBody.appendChild(tr);
+  });
+  initSummary(); updateSummary();
+  }catch(err){
+    lastRenderError=err && err.message ? err.message : String(err);
+    console.error('initTable 失敗:',err);
   }
 }
-
-function toggleAuditDetail(type, day) {
-  selectedAuditDetail = (selectedAuditDetail && selectedAuditDetail.type === type && selectedAuditDetail.day === day)
-    ? null : { type, day };
+function toggleAuditDetail(type, day){
+  if(selectedAuditDetail && selectedAuditDetail.type===type && selectedAuditDetail.day===day){
+    selectedAuditDetail=null;
+  } else {
+    selectedAuditDetail={type:type, day:day};
+  }
   updateSummarySelectionStyles();
   renderAuditDetail();
 }
-
-function clearAuditDetail() {
-  selectedAuditDetail = null;
+function clearAuditDetail(){
+  selectedAuditDetail=null;
   updateSummarySelectionStyles();
   renderAuditDetail();
 }
-
-function updateSummarySelectionStyles() {
-  document.querySelectorAll('.summary-cell-selected').forEach(el => el.classList.remove('summary-cell-selected'));
-  if (!selectedAuditDetail) return;
-  const targetId = selectedAuditDetail.type === 'rest' ? `summary_rest_${selectedAuditDetail.day}` : `summary_work_${selectedAuditDetail.day}`;
-  const el = document.getElementById(targetId);
-  if (el) el.classList.add('summary-cell-selected');
+function updateSummarySelectionStyles(){
+  var selected=document.querySelectorAll('.summary-cell-selected');
+  for(var i=0;i<selected.length;i++) selected[i].classList.remove('summary-cell-selected');
+  if(!selectedAuditDetail) return;
+  var targetId=selectedAuditDetail.type==='rest' ? 'summary_rest_'+selectedAuditDetail.day : 'summary_work_'+selectedAuditDetail.day;
+  var el=document.getElementById(targetId);
+  if(el) el.classList.add('summary-cell-selected');
 }
-
-function getDailyRestStaffInfo(day) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const restNames = [];
-  const supportNames = [];
-  mData.staffList.forEach(staff => {
-    const val = (sched[staff.name] && sched[staff.name][day]) ? sched[staff.name][day] : "";
-    if (val === '休') restNames.push(staff.name);
-    else if (staff.name === '經理' && val === '支援') supportNames.push(staff.name);
+function getDailyRestStaffInfo(day){
+  var mData=getCurrentMonthData(); var sched=mData.schedule;
+  var restNames=[]; var supportNames=[];
+  mData.staffList.forEach(function(staff){
+    var val=(sched[staff.name]&&sched[staff.name][day])?sched[staff.name][day]:"";
+    if(val==='休') restNames.push(staff.name);
+    else if(staff.name==='經理'&&val==='支援') supportNames.push(staff.name);
   });
-  return { restNames, supportNames };
+  return {restNames:restNames, supportNames:supportNames};
 }
-
-function getDailyWorkStaffInfo(day) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const countedWork = [];
-  mData.staffList.forEach(staff => {
-    const val = (sched[staff.name] && sched[staff.name][day]) ? sched[staff.name][day] : "";
-    if (['全明正', '吳駿毅', '阿文', '鐘孝謙', '阿勳', '阿志', '阿華'].includes(staff.name)) {
-      if (val !== '休') countedWork.push(val ? `${staff.name}（${val}）` : staff.name);
-    } else if (staff.name === '經理') {
-      if (val === '支援') countedWork.push(`${staff.name}（支援）`);
-    } else if (['阿明', '曉芳'].includes(staff.name)) {
-      if (val === '02:30' || val === '03:00') countedWork.push(`${staff.name}（${val}）`);
+function getDailyWorkStaffInfo(day){
+  var mData=getCurrentMonthData(); var sched=mData.schedule;
+  var countedWork=[];
+  mData.staffList.forEach(function(staff){
+    var val=(sched[staff.name]&&sched[staff.name][day])?sched[staff.name][day]:"";
+    if(val==='__BLANK__') val='';
+    if(['全明正','吳駿毅','阿文','鐘孝謙','阿勳','阿志','阿華'].indexOf(staff.name)>=0){
+      if(val!=='休') countedWork.push(val ? staff.name+'（'+val+'）' : staff.name);
+    } else if(staff.name==='經理'){
+      if(val==='支援') countedWork.push(staff.name+'（支援）');
+    } else if(['阿明','曉芳'].indexOf(staff.name)>=0){
+      if(val==='02:30'||val==='03:00') countedWork.push(staff.name+'（'+val+'）');
     }
   });
-  return { countedWork };
+  return {countedWork:countedWork};
 }
-
-function renderAuditDetail() {
-  const detailBox = document.getElementById('auditDetailBox');
-  if (!detailBox) return;
-  const daysInMonth = getDaysInCurrentMonth();
-  if (!selectedAuditDetail || selectedAuditDetail.day > daysInMonth) {
-    detailBox.innerHTML = '';
-    return;
-  }
-  const m = document.getElementById('monthSelect').value;
-  const { type, day } = selectedAuditDetail;
-  if (type === 'rest') {
-    const { restNames, supportNames } = getDailyRestStaffInfo(day);
-    const supportLine = supportNames.length > 0 ? `<div style="margin-top:4px; color:#0369a1;">另支援註記：${supportNames.join('、')}</div>` : '';
-    detailBox.innerHTML = `<div class="audit-detail-card"><div class="audit-detail-header"><span>${m}月 ${day} 日 休假人員（${restNames.length}人）</span><button class="audit-detail-close" onclick="clearAuditDetail()">關閉</button></div><div>休假人員：${restNames.length ? restNames.join('、') : '無'}</div>${supportLine}</div>`;
+function renderAuditDetail(){
+  var detailBox=document.getElementById('auditDetailBox');
+  if(!detailBox) return;
+  detailBox.innerHTML='';
+  var daysInMonth=getDaysInCurrentMonth();
+  if(!selectedAuditDetail || selectedAuditDetail.day>daysInMonth) return;
+  var month=document.getElementById('monthSelect').value;
+  var type=selectedAuditDetail.type; var day=selectedAuditDetail.day;
+  var card=document.createElement('div'); card.className='audit-detail-card';
+  var header=document.createElement('div'); header.className='audit-detail-header';
+  var title=document.createElement('span');
+  var closeBtn=document.createElement('button'); closeBtn.type='button'; closeBtn.className='audit-detail-close'; closeBtn.innerText='關閉';
+  closeBtn.onclick=function(){ clearAuditDetail(); };
+  header.appendChild(title); header.appendChild(closeBtn); card.appendChild(header);
+  var body=document.createElement('div'); card.appendChild(body);
+  if(type==='rest'){
+    var info=getDailyRestStaffInfo(day);
+    title.innerText=month+'月 '+day+' 日 休假人員（'+info.restNames.length+'人）';
+    body.innerText='休假人員：'+(info.restNames.length>0 ? info.restNames.join('、') : '無');
+    if(info.supportNames.length>0){
+      var supportLine=document.createElement('div');
+      supportLine.style.marginTop='4px'; supportLine.style.color='#0369a1';
+      supportLine.innerText='另支援註記：'+info.supportNames.join('、');
+      card.appendChild(supportLine);
+    }
   } else {
-    const { countedWork } = getDailyWorkStaffInfo(day);
-    detailBox.innerHTML = `<div class="audit-detail-card"><div class="audit-detail-header"><span>${m}月 ${day} 日 上班人員（${countedWork.length}人）</span><button class="audit-detail-close" onclick="clearAuditDetail()">關閉</button></div><div>上班人員：${countedWork.length ? countedWork.join('、') : '無'}</div></div>`;
+    var workInfo=getDailyWorkStaffInfo(day);
+    title.innerText=month+'月 '+day+' 日 上班人員（'+workInfo.countedWork.length+'人）';
+    body.innerText='上班人員：'+(workInfo.countedWork.length>0 ? workInfo.countedWork.join('、') : '無');
   }
+  detailBox.appendChild(card);
 }
-
-function initSummary() {
-  const tableFoot = document.getElementById('tableFoot');
-  tableFoot.innerHTML = '';
-  const daysInMonth = getDaysInCurrentMonth();
-
-  const trRest = document.createElement('tr');
-  trRest.className = 'summary-row';
-  const tdRestLabel = document.createElement('td');
-  tdRestLabel.className = 'col-sticky';
-  tdRestLabel.style.backgroundColor = 'var(--summary-bg)';
-  tdRestLabel.style.zIndex = '2';
-  tdRestLabel.innerHTML = '<span style="font-size:0.72rem;">當日休假人數</span>';
-  trRest.appendChild(tdRestLabel);
-  for (let d = 1; d <= daysInMonth; d++) {
-    const td = document.createElement('td');
-    td.id = `summary_rest_${d}`;
-    td.className = 'summary-cell-clickable';
-    td.innerText = '0人';
-    td.onclick = () => toggleAuditDetail('rest', d);
-    trRest.appendChild(td);
+function initSummary(){
+  var tableFoot=document.getElementById('tableFoot'); tableFoot.innerHTML='';
+  var daysInMonth=getDaysInCurrentMonth();
+  function makeRow(label, prefix, type){
+    var tr=document.createElement('tr'); tr.className='summary-row';
+    var tdLabel=document.createElement('td'); tdLabel.className='col-sticky'; tdLabel.style.backgroundColor='var(--summary-bg)'; tdLabel.style.zIndex='2';
+    var span=document.createElement('span'); span.style.fontSize='0.72rem'; span.innerText=label; tdLabel.appendChild(span); tr.appendChild(tdLabel);
+    for(var d=1; d<=daysInMonth; d++){
+      (function(day){
+        var td=document.createElement('td'); td.id=prefix+day; td.className='summary-cell-clickable'; td.innerText='0人';
+        td.onclick=function(){ toggleAuditDetail(type, day); };
+        tr.appendChild(td);
+      })(d);
+    }
+    var tdTotal=document.createElement('td'); tdTotal.className='cell-summary-col';
+    if(type==='rest') tdTotal.id='summary_total_rest';
+    tdTotal.innerText=''; tr.appendChild(tdTotal);
+    tableFoot.appendChild(tr);
   }
-  const tdRestTotal = document.createElement('td');
-  tdRestTotal.id = 'summary_total_rest';
-  tdRestTotal.className = 'cell-summary-col';
-  trRest.appendChild(tdRestTotal);
-  tableFoot.appendChild(trRest);
-
-  const trWork = document.createElement('tr');
-  trWork.className = 'summary-row';
-  const tdWorkLabel = document.createElement('td');
-  tdWorkLabel.className = 'col-sticky';
-  tdWorkLabel.style.backgroundColor = 'var(--summary-bg)';
-  tdWorkLabel.style.zIndex = '2';
-  tdWorkLabel.innerHTML = '<span style="font-size:0.72rem;">當日上班人數</span>';
-  trWork.appendChild(tdWorkLabel);
-  for (let d = 1; d <= daysInMonth; d++) {
-    const td = document.createElement('td');
-    td.id = `summary_work_${d}`;
-    td.className = 'summary-cell-clickable';
-    td.innerText = '0人';
-    td.onclick = () => toggleAuditDetail('work', d);
-    trWork.appendChild(td);
-  }
-  const tdWorkTotal = document.createElement('td');
-  tdWorkTotal.className = 'cell-summary-col';
-  trWork.appendChild(tdWorkTotal);
-  tableFoot.appendChild(trWork);
+  makeRow('當日休假人數','summary_rest_','rest');
+  makeRow('當日上班人數','summary_work_','work');
 }
-
-function getDailyWorkCount(day) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  let workCount = 0;
-  mData.staffList.forEach(staff => {
-    const val = (sched[staff.name] && sched[staff.name][day]) ? sched[staff.name][day] : "";
-    if (['全明正', '吳駿毅', '阿文', '鐘孝謙', '阿勳', '阿志', '阿華'].includes(staff.name)) {
-      if (val !== '休') workCount++;
-    } else if (staff.name === '經理') {
-      if (val === '支援') workCount++;
-    } else if (['阿明', '曉芳'].includes(staff.name)) {
-      if (val === '02:30' || val === '03:00') workCount++;
+function getDailyWorkCount(day){
+  var mData=getCurrentMonthData(); var sched=mData.schedule; var staffList=mData.staffList; var workCount=0;
+  staffList.forEach(function(staff){
+    var val=(sched[staff.name]&&sched[staff.name][day])?sched[staff.name][day]:"";
+    if(['全明正','吳駿毅','阿文','鐘孝謙','阿勳','阿志','阿華'].indexOf(staff.name)>=0){
+      if(val!=='休') workCount++;
+    } else if(staff.name==='經理'){
+      if(val==='支援') workCount++;
+    } else if(['阿明','曉芳'].indexOf(staff.name)>=0){
+      if(val==='02:30'||val==='03:00') workCount++;
     }
   });
   return workCount;
 }
-
-function updateSummary() {
-  const daysInMonth = getDaysInCurrentMonth();
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-
-  mData.staffList.forEach(staff => {
-    let restDays = 0;
-    for (let d = 1; d <= daysInMonth; d++) {
-      const val = (sched[staff.name] && sched[staff.name][d]) ? sched[staff.name][d] : "";
-      if (staff.name === '經理' ? val === '支援' : val === '休') restDays++;
-    }
-    const restCountEl = document.getElementById(`rest_count_${staff.name}`);
-    if (restCountEl) restCountEl.innerText = `${restDays}天`;
-  });
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    let restCount = 0;
-    mData.staffList.forEach(staff => {
-      const val = (sched[staff.name] && sched[staff.name][d]) ? sched[staff.name][d] : "";
-      if (val === '休' && staff.name !== '曉芳' && staff.name !== '阿明') restCount++;
-    });
-    const restCell = document.getElementById(`summary_rest_${d}`);
-    const workCell = document.getElementById(`summary_work_${d}`);
-    if (restCell) restCell.innerText = `${restCount}人`;
-    if (workCell) workCell.innerText = `${getDailyWorkCount(d)}人`;
+function isRamenStaff(staffName, day){
+  if(['阿勳','阿文','鐘孝謙'].indexOf(staffName)>=0){ return true; }
+  if(staffName==='阿明'){
+    var mDataAmin=getCurrentMonthData();
+    var aminVal=(mDataAmin.schedule['阿明']&&mDataAmin.schedule['阿明'][day])?mDataAmin.schedule['阿明'][day]:"";
+    return aminVal==='03:00';
   }
-  updateSummarySelectionStyles();
-}
-
-function isMutexExempted(ruleA, ruleB, day) {
-  const sched = getCurrentMonthData().schedule;
-  const awenVal = (sched['阿文'] && sched['阿文'][day]) ? sched['阿文'][day] : "";
-  const ahuaVal = (sched['阿華'] && sched['阿華'][day]) ? sched['阿華'][day] : "";
-  if (awenVal !== '送貨' && ahuaVal !== '送貨') return false;
-  return (ruleA === '鐘孝謙' && ruleB === '謝嘉昌') || (ruleB === '鐘孝謙' && ruleA === '謝嘉昌');
-}
-
-function hasMutexConflict(staffName, day) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const val = (sched[staffName] && sched[staffName][day]) ? sched[staffName][day] : "";
-  if (val !== '休') return false;
-  for (let rule of mData.mutexRules) {
-    if (isMutexExempted(rule.a, rule.b, day)) continue;
-    if (rule.a === staffName && (sched[rule.b] && sched[rule.b][day]) === '休') return true;
-    if (rule.b === staffName && (sched[rule.a] && sched[rule.a][day]) === '休') return true;
+  if(staffName==='吳駿毅'){
+    if(day<16) return false;
+    var startDayOfWeek=getStartDayOfWeek();
+    var dayOfWeek=(startDayOfWeek+day-1)%7;
+    if(dayOfWeek===4||dayOfWeek===5){ return false; }
+    return true;
   }
   return false;
 }
-
-function isRamenStaff(staffName, day) {
-  if (['阿勳', '阿文', '鐘孝謙'].includes(staffName)) return true;
-  if (staffName === '吳駿毅') {
-    if (day < 16) return false;
-    const dayOfWeek = (getStartDayOfWeek() + day - 1) % 7;
-    return !(dayOfWeek === 4 || dayOfWeek === 5);
-  }
-  if (staffName === '阿明') {
-    const val = (getCurrentMonthData().schedule['阿明'] && getCurrentMonthData().schedule['阿明'][day]) || "";
-    return val === '03:00';
-  }
-  return false;
-}
-
-function getRamenActiveCount(day) {
-  let count = 0;
-  const mData = getCurrentMonthData();
-  mData.staffList.forEach(staff => {
-    if (isRamenStaff(staff.name, day)) {
-      const val = (mData.schedule[staff.name] && mData.schedule[staff.name][day]) || "";
-      if (val !== '休') count++;
+function getRamenActiveCount(day){
+  var count=0; var mData=getCurrentMonthData(); var sched=mData.schedule;
+  mData.staffList.forEach(function(staff){
+    if(isRamenStaff(staff.name, day)){
+      var val=(sched[staff.name]&&sched[staff.name][day])?sched[staff.name][day]:"";
+      if(val!=='休') count++;
     }
   });
   return count;
 }
-
-function hasRamenShortage(staffName, day) {
-  if (!isRamenStaff(staffName, day)) return false;
-  return getRamenActiveCount(day) < 2;
+function hasRamenShortage(staffName, day){
+  if(!isRamenStaff(staffName, day)) return false;
+  return getRamenActiveCount(day)<2;
 }
-
-function canStaffTakeRestSafely(staffName, day) {
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const staff = mData.staffList.find(s => s.name === staffName);
-  if (staff && staff.enableLimits) {
-    const currentRest = getStaffCurrentRestDays(staffName);
-    if (staff.maxRest === 0 || currentRest >= staff.maxRest) return false;
+function updateSummary(){
+  var daysInMonth=getDaysInCurrentMonth();
+  var mData=getCurrentMonthData(); var sched=mData.schedule; var staffList=mData.staffList;
+  staffList.forEach(function(staff){
+    var restDays=0;
+    for(var d=1; d<=daysInMonth; d++){
+      var val=(sched[staff.name]&&sched[staff.name][d])?sched[staff.name][d]:"";
+      if(staff.name==='經理'){ if(val==='支援') restDays++; } else { if(val==='休') restDays++; }
+    }
+    var el=document.getElementById('rest_count_'+staff.name);
+    if(el){ el.innerText=restDays+'天'; }
+  });
+  for(var dd=1; dd<=daysInMonth; dd++){
+    var restCount=0;
+    staffList.forEach(function(staff){
+      var val=(sched[staff.name]&&sched[staff.name][dd])?sched[staff.name][dd]:"";
+      if(val==='休'&&staff.name!=='阿明'&&staff.name!=='曉芳') restCount++;
+    });
+    var workCount=getDailyWorkCount(dd);
+    var restCell=document.getElementById('summary_rest_'+dd);
+    var workCell=document.getElementById('summary_work_'+dd);
+    if(restCell) restCell.innerText=restCount+'人';
+    if(workCell) workCell.innerText=workCount+'人';
   }
-  for (let rule of mData.mutexRules) {
-    if (isMutexExempted(rule.a, rule.b, day)) continue;
-    if (rule.a === staffName && (sched[rule.b] && sched[rule.b][day]) === '休') return false;
-    if (rule.b === staffName && (sched[rule.a] && sched[rule.a][day]) === '休') return false;
+  updateSummarySelectionStyles();
+}
+function isMutexExempted(ruleA, ruleB, day){
+  var mData=getCurrentMonthData(); var sched=mData.schedule;
+  var awenVal=(sched['阿文']&&sched['阿文'][day])?sched['阿文'][day]:"";
+  var ahuaVal=(sched['阿華']&&sched['阿華'][day])?sched['阿華'][day]:"";
+  if(awenVal!=='送貨'&&ahuaVal!=='送貨'){ return false; }
+  return (ruleA==='鐘孝謙'&&ruleB==='謝嘉昌')||(ruleB==='鐘孝謙'&&ruleA==='謝嘉昌');
+}
+function hasMutexConflict(staffName, day){
+  var mData=getCurrentMonthData(); var sched=mData.schedule; var mutexRules=mData.mutexRules;
+  var val=(sched[staffName]&&sched[staffName][day])?sched[staffName][day]:"";
+  if(val!=='休') return false;
+  for(var i=0;i<mutexRules.length;i++){
+    var rule=mutexRules[i];
+    if(isMutexExempted(rule.a, rule.b, day)){ continue; }
+    if(rule.a===staffName){
+      var otherVal=(sched[rule.b]&&sched[rule.b][day])?sched[rule.b][day]:"";
+      if(otherVal==='休') return true;
+    } else if(rule.b===staffName){
+      var otherVal2=(sched[rule.a]&&sched[rule.a][day])?sched[rule.a][day]:"";
+      if(otherVal2==='休') return true;
+    }
   }
-  if (isRamenStaff(staffName, day)) {
-    let activeRamen = 0;
-    mData.staffList.forEach(s => {
-      if (isRamenStaff(s.name, day)) {
-        const v = (s.name === staffName) ? "休" : ((sched[s.name] && sched[s.name][day]) || "");
-        if (v !== '休') activeRamen++;
+  return false;
+}
+function canStaffTakeRestSafely(staffName, day){
+  var mData=getCurrentMonthData(); var sched=mData.schedule; var staffList=mData.staffList; var mutexRules=mData.mutexRules;
+  var staff=null;
+  for(var i=0;i<staffList.length;i++){ if(staffList[i].name===staffName) staff=staffList[i]; }
+  if(staff&&staff.enableLimits){
+    var currentRest=getStaffCurrentRestDays(staffName);
+    if(staff.maxRest===0||currentRest>=staff.maxRest){ return false; }
+  }
+  for(var j=0;j<mutexRules.length;j++){
+    var rule=mutexRules[j];
+    if(isMutexExempted(rule.a, rule.b, day)){ continue; }
+    if(rule.a===staffName){
+      var otherVal=(sched[rule.b]&&sched[rule.b][day])?sched[rule.b][day]:"";
+      if(otherVal==='休') return false;
+    } else if(rule.b===staffName){
+      var otherVal2=(sched[rule.a]&&sched[rule.a][day])?sched[rule.a][day]:"";
+      if(otherVal2==='休') return false;
+    }
+  }
+  if(isRamenStaff(staffName, day)){
+    var activeRamen=0;
+    staffList.forEach(function(s2){
+      if(isRamenStaff(s2.name, day)){
+        var v=(s2.name===staffName) ? '休' : ((sched[s2.name]&&sched[s2.name][day])||"");
+        if(v!=='休') activeRamen++;
       }
     });
-    if (activeRamen < 2) return false;
+    if(activeRamen<2) return false;
   }
   return true;
 }
-
-function updateCellDisplay(td, val, staffName, day) {
-  td.classList.remove('cell-rest', 'cell-support', 'cell-fa', 'cell-shi', 'cell-helper', 'cell-shift', 'cell-conflict');
-  td.style.color = "";
-  td.style.fontWeight = "bold";
-  td.style.fontSize = "";
-
-  const isMutex = hasMutexConflict(staffName, day);
-  const isRamenErr = hasRamenShortage(staffName, day);
-
-  if (isMutex || isRamenErr) {
-    td.classList.add('cell-conflict');
-    td.innerText = val || '';
-  } else if (val === '休') {
-    td.classList.add('cell-rest');
-    td.innerText = val;
-  } else if (val === '支援') {
-    td.classList.add('cell-support');
-    td.innerText = val;
-  } else if (val === '發') {
-    td.classList.add('cell-fa');
-    td.innerText = val;
-  } else if (val === '師') {
-    td.classList.add('cell-shi');
-    td.innerText = val;
-  } else if (val === '助手') {
-    td.classList.add('cell-helper');
-    td.innerText = val;
-  } else if (val) {
-    td.classList.add('cell-shift');
-    td.innerText = val;
-  } else if (activeHighlightedStaff === staffName && canStaffTakeRestSafely(staffName, day)) {
-    td.innerText = "O";
-    td.style.color = "#16a34a";
-    td.style.fontSize = "0.9rem";
-  } else {
-    td.innerText = '';
-  }
+function updateCellDisplay(td, val, staffName, day){
+  td.classList.remove('cell-rest','cell-support','cell-fa','cell-shi','cell-helper','cell-shift','cell-conflict');
+  td.style.color=""; td.style.fontWeight="bold"; td.style.fontSize="";
+  var isMutex=hasMutexConflict(staffName, day);
+  var isRamenErr=hasRamenShortage(staffName, day);
+  if(isMutex||isRamenErr){
+    td.classList.add('cell-conflict'); td.innerText=val?val:'';
+  } else if(val==='休'){ td.classList.add('cell-rest'); td.innerText=val; }
+  else if(val==='支援'){ td.classList.add('cell-support'); td.innerText=val; }
+  else if(val==='發'){ td.classList.add('cell-fa'); td.innerText=val; }
+  else if(val==='師'){ td.classList.add('cell-shi'); td.innerText=val; }
+  else if(val==='助手'){ td.classList.add('cell-helper'); td.innerText=val; }
+  else if(val!==''&&val!==undefined){ td.classList.add('cell-shift'); td.innerText=val; }
+  else if(activeHighlightedStaff===staffName&&(val===''||val===undefined)){
+    if(canStaffTakeRestSafely(staffName, day)){ td.innerText="O"; td.style.color="#16a34a"; td.style.fontSize="0.9rem"; }
+    else { td.innerText=''; }
+  } else { td.innerText=''; }
 }
-
-function refreshTableStyles() {
-  const daysInMonth = getDaysInCurrentMonth();
-  const mData = getCurrentMonthData();
-  mData.staffList.forEach(staff => {
-    const btn = btnElements[staff.name];
-    if (btn) {
-      btn.innerText = activeHighlightedStaff === staff.name ? '關閉' : '可休';
-      btn.classList.toggle('active', activeHighlightedStaff === staff.name);
+function refreshTableStyles(){
+  var daysInMonth=getDaysInCurrentMonth(); var mData=getCurrentMonthData();
+  mData.staffList.forEach(function(staff){
+    var btn=btnElements[staff.name];
+    if(btn){
+      if(activeHighlightedStaff===staff.name){ btn.innerText='關閉'; btn.classList.add('active'); }
+      else { btn.innerText='可休'; btn.classList.remove('active'); }
     }
-    for (let d = 1; d <= daysInMonth; d++) {
-      const td = cellElements[staff.name] && cellElements[staff.name][d];
-      if (td) updateCellDisplay(td, getEffectiveCellValue(staff.name, d), staff.name, d);
+    for(var d=1; d<=daysInMonth; d++){
+      var td=cellElements[staff.name]&&cellElements[staff.name][d];
+      if(td){ var val=getEffectiveCellValue(staff.name, d); updateCellDisplay(td, val, staff.name, d); }
     }
   });
   updateSummary();
 }
-
-function runAudit() {
+function runAudit(){
   renderAuditDetail();
-  const auditList = document.getElementById('auditList');
-  const logs = [];
-  if (lastRenderError) {
-    logs.push(`<span class="audit-item-error">[系統錯誤] 表格渲染中斷：${lastRenderError}</span>`);
+  var auditList=document.getElementById('auditList');
+  var logs=[];
+  if(lastRenderError){
+    logs.push('<span class="audit-item-error">[系統錯誤] 表格渲染中斷：'+escapeHtml(lastRenderError)+'</span>');
   }
-  const daysInMonth = getDaysInCurrentMonth();
-  const mData = getCurrentMonthData();
-  const sched = mData.schedule;
-  const currentMonthStr = document.getElementById('monthSelect').value;
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const activeRamenCount = getRamenActiveCount(d);
-    if (activeRamenCount < 2) logs.push(`<span class="audit-item-error">[注意] ${currentMonthStr}月 ${d} 日拉麵在勤人員僅 ${activeRamenCount} 人（至少需 2 人）</span>`);
-    const dailyWorkCount = getDailyWorkCount(d);
-    if (dailyWorkCount < 5) logs.push(`<span class="audit-item-error">[注意] ${currentMonthStr}月 ${d} 日當日上班人數僅 ${dailyWorkCount} 人（不足 5 人）</span>`);
-    mData.mutexRules.forEach(rule => {
-      if (isMutexExempted(rule.a, rule.b, d)) return;
-      if ((sched[rule.a] && sched[rule.a][d]) === "休" && (sched[rule.b] && sched[rule.b][d]) === "休") {
-        logs.push(`<span class="audit-item-error">[衝突] ${currentMonthStr}月 ${d} 日：${rule.a} 與 ${rule.b} 同日休假</span>`);
+  var daysInMonth=getDaysInCurrentMonth();
+  var mData=getCurrentMonthData(); var sched=mData.schedule; var mutexRules=mData.mutexRules; var staffList=mData.staffList;
+  var currentMonthStr=document.getElementById('monthSelect').value;
+  for(var d=1; d<=daysInMonth; d++){
+    var activeRamenCount=getRamenActiveCount(d);
+    if(activeRamenCount<2){
+      logs.push('<span class="audit-item-error">[注意] '+currentMonthStr+'月 '+d+' 日拉麵在勤人員僅 '+activeRamenCount+' 人（至少需 2 人）</span>');
+    }
+    var dailyWorkCount=getDailyWorkCount(d);
+    if(dailyWorkCount<5){
+      logs.push('<span class="audit-item-error">[注意] '+currentMonthStr+'月 '+d+' 日當日上班人數僅 '+dailyWorkCount+' 人（不足 5 人）</span>');
+    }
+    mutexRules.forEach(function(rule){
+      if(isMutexExempted(rule.a, rule.b, d)){ return; }
+      var valA=(sched[rule.a]&&sched[rule.a][d])?sched[rule.a][d]:"";
+      var valB=(sched[rule.b]&&sched[rule.b][d])?sched[rule.b][d]:"";
+      if(valA==="休"&&valB==="休"){
+        logs.push('<span class="audit-item-error">[衝突] '+currentMonthStr+'月 '+d+' 日：'+escapeHtml(rule.a)+' 與 '+escapeHtml(rule.b)+' 同日休假</span>');
       }
     });
   }
-
-  mData.staffList.forEach(staff => {
-    if (!staff.enableLimits) return;
-    let restDays = 0;
-    for (let d = 1; d <= daysInMonth; d++) {
-      const val = (sched[staff.name] && sched[staff.name][d]) || "";
-      if (staff.name === '經理' ? val === '支援' : val === '休') restDays++;
+  staffList.forEach(function(staff){
+    if(!staff.enableLimits) return;
+    var restDays=0;
+    for(var dd=1; dd<=daysInMonth; dd++){
+      var val=(sched[staff.name]&&sched[staff.name][dd])?sched[staff.name][dd]:"";
+      if(staff.name==='經理'){ if(val==='支援') restDays++; } else { if(val==='休') restDays++; }
     }
-    if (staff.minRest > 0 && restDays < staff.minRest) {
-      logs.push(`<span class="audit-item-error">[提醒] ${staff.name} 當月排休 ${restDays} 天，未達最少天數 (${staff.minRest} 天)</span>`);
-    } else if (staff.maxRest >= 0 && restDays > staff.maxRest) {
-      logs.push(`<span class="audit-item-error">[提醒] ${staff.name} 當月排休 ${restDays} 天，超過最多天數 (${staff.maxRest} 天)</span>`);
+    if(staff.minRest>0&&restDays<staff.minRest){
+      logs.push('<span class="audit-item-error">[提醒] '+escapeHtml(staff.name)+' 當月排休 '+restDays+' 天，未達最少天數 ('+staff.minRest+' 天)</span>');
+    } else if(staff.maxRest>=0&&restDays>staff.maxRest){
+      logs.push('<span class="audit-item-error">[提醒] '+escapeHtml(staff.name)+' 當月排休 '+restDays+' 天，超過最多天數 ('+staff.maxRest+' 天)</span>');
     }
   });
-
-  auditList.innerHTML = logs.length === 0 ? '<span class="audit-item-ok">所有排假規則與人力稽核均符合標準。</span>' : logs.join('<br>');
+  if(logs.length===0){ auditList.innerHTML='<span class="audit-item-ok">所有排假規則與人力稽核均符合標準。</span>'; }
+  else { auditList.innerHTML=logs.join('<br>'); }
 }
-
-function openRuleModal() {
-  document.getElementById('ruleModalMonthLabel').innerText = `${document.getElementById('yearSelect').value}年${document.getElementById('monthSelect').value}月`;
+function openSettingModal(){
+  var y=document.getElementById('yearSelect').value; var m=document.getElementById('monthSelect').value;
+  document.getElementById('settingModalMonthLabel').innerText=y+"年"+m+"月";
+  settingSelectedStaff=null;
+  document.getElementById('settingStaffView').style.display='block';
+  document.getElementById('settingDateView').style.display='none';
+  renderSettingStaffList();
+  document.getElementById('settingModal').style.display='flex';
+}
+function closeSettingModal(){ document.getElementById('settingModal').style.display='none'; }
+function renderSettingStaffList(){
+  var grid=document.getElementById('settingStaffGrid'); grid.innerHTML='';
+  getCurrentMonthData().staffList.forEach(function(staff){
+    var btn=document.createElement('button'); btn.type='button'; btn.className='setting-staff-btn';
+    var nameSpan=document.createElement('span'); nameSpan.innerText=staff.name;
+    var countSpan=document.createElement('span'); countSpan.className='setting-staff-count';
+    var restDays=getStaffCurrentRestDays(staff.name);
+    countSpan.innerText=(staff.name==='經理' ? '支援 ' : '休 ')+restDays+' 天';
+    btn.appendChild(nameSpan); btn.appendChild(countSpan);
+    btn.onclick=(function(n){ return function(){ selectSettingStaff(n); }; })(staff.name);
+    grid.appendChild(btn);
+  });
+}
+function selectSettingStaff(name){
+  settingSelectedStaff=name;
+  document.getElementById('settingStaffView').style.display='none';
+  document.getElementById('settingDateView').style.display='block';
+  renderSettingDateGrid();
+}
+function backToSettingStaff(){
+  settingSelectedStaff=null;
+  document.getElementById('settingDateView').style.display='none';
+  document.getElementById('settingStaffView').style.display='block';
+  renderSettingStaffList();
+}
+function renderSettingDateGrid(){
+  var name=settingSelectedStaff; if(!name) return;
+  var month=document.getElementById('monthSelect').value;
+  var daysInMonth=getDaysInCurrentMonth();
+  var startDayOfWeek=getStartDayOfWeek();
+  var sched=getCurrentMonthData().schedule;
+  if(!sched[name] || typeof sched[name]!=='object') sched[name]={};
+  var target=(name==='經理') ? '支援' : '休';
+  document.getElementById('settingDateTitle').innerText=name+'　'+month+'月日期排班';
+  document.getElementById('settingDateInfo').innerText='已排'+target+' '+getStaffCurrentRestDays(name)+' 天，點日期循環切換。';
+  var cycleLabels=getStaffShiftOptions(name).map(function(v){ return v==="" ? '空格' : v; });
+  cycleLabels.push(cycleLabels[0]);
+  var autoLabel=(name==='全明正'||name==='吳駿毅') ? '師' : ((name==='阿文'||name==='阿勳') ? '助手' : '');
+  document.getElementById('settingCycleHint').innerText='點日期循環切換：'+cycleLabels.join('→')
+    +(autoLabel ? '（有自動「'+autoLabel+'」時，空格再點回到「'+autoLabel+'」）' : '')
+    +'，主頁即時顯示。';
+  var grid=document.getElementById('settingDateGrid'); grid.innerHTML='';
+  for(var d=1; d<=daysInMonth; d++){
+    (function(day){
+      var dayOfWeek=weekDays[(startDayOfWeek+day-1)%7];
+      var effectiveVal=getEffectiveCellValue(name, day);
+      var btn=document.createElement('button'); btn.type='button'; btn.className='setting-date-btn';
+      btn.setAttribute('aria-label', month+'月'+day+'日 星期'+dayOfWeek+' 目前'+(effectiveVal||'空格')+'，點按循環切換');
+      if(dayOfWeek==='六'||dayOfWeek==='日') btn.classList.add('is-weekend');
+      if(hasMutexConflict(name, day)) btn.classList.add('is-conflict');
+      else if(effectiveVal==='休') btn.classList.add('is-rest');
+      else if(effectiveVal==='支援') btn.classList.add('is-support');
+      else if(effectiveVal==='發') btn.classList.add('is-fa');
+      else if(effectiveVal==='師') btn.classList.add('is-shi');
+      else if(effectiveVal==='助手') btn.classList.add('is-helper');
+      else if(effectiveVal) btn.classList.add('is-shift');
+      var numSpan=document.createElement('span'); numSpan.className='setting-date-num'; numSpan.innerText=day;
+      var weekSpan=document.createElement('span'); weekSpan.className='setting-date-week'; weekSpan.innerText='星期'+dayOfWeek;
+      var markSpan=document.createElement('span'); markSpan.className='setting-date-mark';
+      markSpan.innerText=effectiveVal||'';
+      btn.appendChild(numSpan); btn.appendChild(weekSpan); btn.appendChild(markSpan);
+      btn.onclick=function(){ cycleSettingDate(day); };
+      grid.appendChild(btn);
+    })(d);
+  }
+}
+function cycleSettingDate(day){
+  var name=settingSelectedStaff; if(!name) return;
+  var staff=null;
+  getCurrentMonthData().staffList.forEach(function(s){ if(s.name===name) staff=s; });
+  if(!staff) return;
+  if(cycleCellValue(staff, day)){
+    refreshTableStyles(); runAudit(); renderSettingDateGrid();
+  }
+}
+function openRuleModal(){
+  var y=document.getElementById('yearSelect').value; var m=document.getElementById('monthSelect').value;
+  document.getElementById('ruleModalMonthLabel').innerText=y+"年"+m+"月";
   renderRulesModal();
-  document.getElementById('ruleModal').style.display = 'flex';
+  document.getElementById('ruleModal').style.display='flex';
 }
-function closeRuleModal() { document.getElementById('ruleModal').style.display = 'none'; }
-function generateDayOptions(selectedVal) {
-  let opts = '';
-  for (let i = 0; i <= 31; i++) opts += `<option value="${i}" ${i === selectedVal ? 'selected' : ''}>${i}</option>`;
+function closeRuleModal(){ document.getElementById('ruleModal').style.display='none'; }
+function generateDayOptions(selectedVal){
+  var opts='';
+  for(var i=0;i<=31;i++){ opts+='<option value="'+i+'" '+(i===selectedVal?'selected':'')+'>'+i+'</option>'; }
   return opts;
 }
-function toggleStaffLimit(idx) {
-  getCurrentMonthData().staffList[idx].enableLimits = !getCurrentMonthData().staffList[idx].enableLimits;
+function toggleStaffLimit(idx){
+  var mData=getCurrentMonthData();
+  mData.staffList[idx].enableLimits=!mData.staffList[idx].enableLimits;
   renderRulesModal();
 }
-function renderRulesModal() {
-  const mData = getCurrentMonthData();
-  const mutexA = document.getElementById('mutexA');
-  const mutexB = document.getElementById('mutexB');
-  mutexA.innerHTML = '';
-  mutexB.innerHTML = '';
-  mData.staffList.forEach(s => {
-    mutexA.innerHTML += `<option value="${s.name}">${s.name}</option>`;
-    mutexB.innerHTML += `<option value="${s.name}">${s.name}</option>`;
+function renderRulesModal(){
+  var mData=getCurrentMonthData(); var staffList=mData.staffList; var mutexRules=mData.mutexRules;
+  var mutexA=document.getElementById('mutexA'); var mutexB=document.getElementById('mutexB');
+  mutexA.innerHTML=''; mutexB.innerHTML='';
+  staffList.forEach(function(s){
+    var o1=document.createElement('option'); o1.value=s.name; o1.innerText=s.name; mutexA.appendChild(o1);
+    var o2=document.createElement('option'); o2.value=s.name; o2.innerText=s.name; mutexB.appendChild(o2);
   });
-  const mutexList = document.getElementById('mutexList');
-  mutexList.innerHTML = '';
-  mData.mutexRules.forEach((m, idx) => {
-    mutexList.innerHTML += `<div class="mutex-item"><span>${m.a} 與 ${m.b}（不能同一天休假）</span><span class="delete-btn" onclick="removeMutex(${idx})">刪除</span></div>`;
+  var mutexList=document.getElementById('mutexList'); mutexList.innerHTML='';
+  mutexRules.forEach(function(mm, idx){
+    var div=document.createElement('div'); div.className='mutex-item';
+    var span=document.createElement('span'); span.innerText=mm.a+' 與 '+mm.b+'（不能同一天休假）';
+    var del=document.createElement('button'); del.className='delete-btn'; del.type='button'; del.innerText='刪除';
+    del.onclick=(function(i){ return function(){ removeMutex(i); }; })(idx);
+    div.appendChild(span); div.appendChild(del); mutexList.appendChild(div);
   });
-  const staffTargetList = document.getElementById('staffTargetList');
-  staffTargetList.innerHTML = '';
-  mData.staffList.forEach((s, idx) => {
-    const isEnabled = s.enableLimits;
-    staffTargetList.innerHTML += `<div class="staff-target-card"><div style="display:flex; align-items:center; gap:8px;"><b>${s.name}</b><button class="btn-toggle-limit ${isEnabled ? 'btn-toggle-on' : 'btn-toggle-off'}" onclick="toggleStaffLimit(${idx})">${isEnabled ? '開' : '關'}</button></div><div class="staff-target-inputs">最少 <select id="min_${idx}" ${!isEnabled ? 'disabled' : ''}>${generateDayOptions(s.minRest)}</select> 天，最多 <select id="max_${idx}" ${!isEnabled ? 'disabled' : ''}>${generateDayOptions(s.maxRest)}</select> 天</div></div>`;
+  var staffTargetList=document.getElementById('staffTargetList'); staffTargetList.innerHTML='';
+  staffList.forEach(function(s, idx){
+    var isEnabled=s.enableLimits;
+    var btnClass=isEnabled?'btn-toggle-on':'btn-toggle-off';
+    var btnText=isEnabled?'開':'關';
+    var card=document.createElement('div'); card.className='staff-target-card';
+    card.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><b></b><button type="button" class="btn-toggle-limit '+btnClass+'">'+btnText+'</button></div>'
+      +'<div class="staff-target-inputs">最少 <select id="min_'+idx+'" '+(isEnabled?'':'disabled')+'>'+generateDayOptions(s.minRest)+'</select> 天，最多 <select id="max_'+idx+'" '+(isEnabled?'':'disabled')+'>'+generateDayOptions(s.maxRest)+'</select> 天</div>';
+    card.querySelector('b').innerText=s.name;
+    card.querySelector('.btn-toggle-limit').onclick=(function(i){ return function(){ toggleStaffLimit(i); }; })(idx);
+    staffTargetList.appendChild(card);
   });
 }
-function addMutex() {
-  const mData = getCurrentMonthData();
-  const a = document.getElementById('mutexA').value;
-  const b = document.getElementById('mutexB').value;
-  if (a === b) return showToast("請選擇不同的兩人");
-  if (mData.mutexRules.some(r => (r.a === a && r.b === b) || (r.a === b && r.b === a))) return showToast("此互斥組合已存在");
-  mData.mutexRules.push({ a, b });
+function addMutex(){
+  var mData=getCurrentMonthData();
+  var a=document.getElementById('mutexA').value; var b=document.getElementById('mutexB').value;
+  if(a===b){ showToast("請選擇不同的兩人"); return; }
+  var exists=mData.mutexRules.some(function(r){ return (r.a===a&&r.b===b)||(r.a===b&&r.b===a); });
+  if(exists){ showToast("此互斥組合已存在"); return; }
+  mData.mutexRules.push({a:a,b:b});
   renderRulesModal(); refreshTableStyles(); runAudit();
 }
-function removeMutex(idx) {
-  getCurrentMonthData().mutexRules.splice(idx, 1);
+function removeMutex(idx){
+  var mData=getCurrentMonthData();
+  mData.mutexRules.splice(idx,1);
   renderRulesModal(); refreshTableStyles(); runAudit();
 }
-function saveRules() {
-  const mData = getCurrentMonthData();
-  mData.staffList.forEach((s, idx) => {
-    const minVal = parseInt(document.getElementById(`min_${idx}`)?.value, 10);
-    const maxVal = parseInt(document.getElementById(`max_${idx}`)?.value, 10);
-    s.minRest = isNaN(minVal) ? 6 : Math.min(minVal, isNaN(maxVal) ? 6 : maxVal);
-    s.maxRest = isNaN(maxVal) ? 6 : maxVal;
+function saveRules(){
+  var mData=getCurrentMonthData();
+  mData.staffList.forEach(function(s, idx){
+    var minEl=document.getElementById('min_'+idx); var maxEl=document.getElementById('max_'+idx);
+    var minVal=minEl?parseInt(minEl.value,10):s.minRest;
+    var maxVal=maxEl?parseInt(maxEl.value,10):s.maxRest;
+    if(isNaN(minVal)) minVal=6;
+    if(isNaN(maxVal)) maxVal=6;
+    if(minVal>maxVal) minVal=maxVal;
+    s.minRest=minVal; s.maxRest=maxVal;
   });
   closeRuleModal(); refreshTableStyles(); runAudit();
-  showToast(`${document.getElementById('yearSelect').value}年${document.getElementById('monthSelect').value}月 排班規則設定已套用`);
+  var y=document.getElementById('yearSelect').value; var m=document.getElementById('monthSelect').value;
+  showToast(y+"年"+m+"月 排班規則設定已套用");
 }
-function addNewStaff() {
-  const modal = document.getElementById('addStaffModal');
-  const input = document.getElementById('newStaffNameInput');
-  input.value = '';
-  modal.style.display = 'flex';
-  setTimeout(() => input.focus(), 50);
+function addNewStaff(){
+  var modal=document.getElementById('addStaffModal'); var input=document.getElementById('newStaffNameInput');
+  input.value=''; modal.style.display='flex';
+  setTimeout(function(){ input.focus(); },50);
 }
-function closeAddStaffModal() { document.getElementById('addStaffModal').style.display = 'none'; }
-function confirmAddNewStaff() {
-  const name = document.getElementById('newStaffNameInput').value.trim();
-  if (!name) return showToast("請輸入人員姓名");
-  const mData = getCurrentMonthData();
-  if (mData.staffList.some(s => s.name === name)) return showToast("此姓名已存在於當月排班表中");
-  mData.staffList.push({ name, minRest: 6, maxRest: 6, enableLimits: true });
-  mData.schedule[name] = {};
+function closeAddStaffModal(){ document.getElementById('addStaffModal').style.display='none'; }
+function confirmAddNewStaff(){
+  var input=document.getElementById('newStaffNameInput'); var name=input.value.trim();
+  if(!name){ showToast("請輸入人員姓名"); return; }
+  var mData=getCurrentMonthData();
+  if(mData.staffList.some(function(s){ return s.name===name; })){ showToast("此姓名已存在於當月排班表中"); return; }
+  mData.staffList.push({name:name, minRest:6, maxRest:6, enableLimits:true});
+  mData.schedule[name]={};
   closeAddStaffModal(); initTable(); runAudit();
-  showToast(`已新增人員「${name}」至當月排班表`);
+  showToast("已新增人員「"+name+"」至當月排班表");
 }
-function saveCurrentMonth() {
-  try {
-    const monthKey = getMonthKey();
-    const savedStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    savedStore[monthKey] = JSON.parse(JSON.stringify(getCurrentMonthData()));
+function saveCurrentMonth(){
+  try{
+    var monthKey=getMonthKey();
+    var savedStore=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    savedStore[monthKey]=JSON.parse(JSON.stringify(getCurrentMonthData()));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStore));
-    showToast(`已儲存 ${document.getElementById('yearSelect').value} 年 ${document.getElementById('monthSelect').value} 月排班表與規則設定`);
-  } catch (e) {
-    console.error("儲存失敗:", e);
+    var y=document.getElementById('yearSelect').value; var m=document.getElementById('monthSelect').value;
+    showToast("已儲存 "+y+" 年 "+m+" 月排班表與規則設定");
+  }catch(e){
+    console.error('儲存失敗:',e);
     showToast("儲存失敗，請確認瀏覽器儲存空間");
   }
 }
-function openClearModal() {
-  document.getElementById('clearMonthText').innerText = `${document.getElementById('yearSelect').value} 年 ${document.getElementById('monthSelect').value} 月`;
-  document.getElementById('clearConfirmModal').style.display = 'flex';
+function openClearModal(){
+  var y=document.getElementById('yearSelect').value; var m=document.getElementById('monthSelect').value;
+  document.getElementById('clearMonthText').innerText=y+" 年 "+m+" 月";
+  document.getElementById('clearConfirmModal').style.display='flex';
 }
-function closeClearModal() { document.getElementById('clearConfirmModal').style.display = 'none'; }
-function confirmClearMonth() {
-  const monthKey = getMonthKey();
-  const mData = getCurrentMonthData();
-  mData.schedule = {};
-  mData.staffList.forEach(s => { mData.schedule[s.name] = {}; });
-  try {
-    const savedStore = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    if (savedStore[monthKey]) {
+function closeClearModal(){ document.getElementById('clearConfirmModal').style.display='none'; }
+function confirmClearMonth(){
+  var monthKey=getMonthKey();
+  var mData=getCurrentMonthData(); mData.schedule={};
+  mData.staffList.forEach(function(s){ mData.schedule[s.name]={}; });
+  try{
+    var savedStore=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    if(savedStore[monthKey]){
       delete savedStore[monthKey];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedStore));
     }
-  } catch (e) { console.error("清除快取失敗:", e); }
-  selectedAuditDetail = null;
+  }catch(e){ console.error('清除快取失敗:',e); }
+  selectedAuditDetail=null;
   closeClearModal(); initTable(); runAudit();
-  showToast(`已清除 ${document.getElementById('yearSelect').value} 年 ${document.getElementById('monthSelect').value} 月排班表內容與快取`);
+  var y=document.getElementById('yearSelect').value; var m=document.getElementById('monthSelect').value;
+  showToast("已清除 "+y+" 年 "+m+" 月排班表內容與快取");
 }
-function shareOrExport() {
-  const year = document.getElementById('displayYear').innerText;
-  const month = document.getElementById('displayMonth').innerText;
-  const printPreviewContent = document.getElementById('printPreviewContent');
-  printPreviewContent.innerHTML = `<h3 style="margin-bottom:10px; color:#6e3a1e;">苗栗店 - 麥德加專業饅頭 ${year} 年 ${month} 月 輪休排班表</h3>`;
-  printPreviewContent.appendChild(document.getElementById('mainTableArea').cloneNode(true));
-  printPreviewContent.appendChild(document.getElementById('mainAuditArea').cloneNode(true));
-  document.getElementById('printModal').style.display = 'block';
+function shareOrExport(){
+  var tableContent=document.getElementById('mainTableArea').cloneNode(true);
+  var auditContent=document.getElementById('mainAuditArea').cloneNode(true);
+  var year=document.getElementById('displayYear').innerText; var month=document.getElementById('displayMonth').innerText;
+  var titleText='<h3 style="margin-bottom:10px;color:#6e3a1e;">苗栗店 - 麥德加專業饅頭 '+year+' 年 '+month+' 月 輪休排班表</h3>';
+  var printPreviewContent=document.getElementById('printPreviewContent');
+  printPreviewContent.innerHTML=titleText;
+  printPreviewContent.appendChild(tableContent); printPreviewContent.appendChild(auditContent);
+  document.getElementById('printModal').style.display='block';
 }
-function closePrintModal() { document.getElementById('printModal').style.display = 'none'; }
-function downloadPDF() {
+function closePrintModal(){ document.getElementById('printModal').style.display='none'; }
+function downloadPDF(){
   showToast("正在生成 A4 橫向排班表 PDF，請稍候...");
-  const exportArea = document.getElementById('pdfExportArea');
-  const year = document.getElementById('displayYear').innerText;
-  const month = document.getElementById('displayMonth').innerText;
-  exportArea.innerHTML = `<h2 style="text-align:center; margin-bottom:12px; color:#6e3a1e; font-size:1.4rem;">苗栗店 - 麥德加專業饅頭 ${year} 年 ${month} 月 輪休排班表</h2>`;
-  exportArea.appendChild(document.getElementById('mainTableArea').cloneNode(true));
-  exportArea.appendChild(document.getElementById('mainAuditArea').cloneNode(true));
-  setTimeout(() => {
-    html2canvas(exportArea, { scale: 2, useCORS: true, width: 1500, windowWidth: 1500 }).then(canvas => {
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF('l', 'mm', 'a4');
-      let imgWidth = 287;
-      let imgHeight = (canvas.height * imgWidth) / canvas.width;
-      if (imgHeight > 200) { imgHeight = 200; imgWidth = (canvas.width * imgHeight) / canvas.height; }
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 5, 5, imgWidth, imgHeight);
-      pdf.save(`麥德加饅頭_苗栗店_${year}年${month}月排班表.pdf`);
-      exportArea.innerHTML = '';
-    }).catch(() => showToast("PDF 生成失敗，請重試"));
-  }, 300);
+  var exportArea=document.getElementById('pdfExportArea');
+  var tableContent=document.getElementById('mainTableArea').cloneNode(true);
+  var auditContent=document.getElementById('mainAuditArea').cloneNode(true);
+  var year=document.getElementById('displayYear').innerText; var month=document.getElementById('displayMonth').innerText;
+  exportArea.innerHTML='<h2 style="text-align:center;margin-bottom:12px;color:#6e3a1e;font-size:1.4rem;">苗栗店 - 麥德加專業饅頭 '+year+' 年 '+month+' 月 輪休排班表</h2>';
+  exportArea.appendChild(tableContent); exportArea.appendChild(auditContent);
+  setTimeout(function(){
+    if(typeof html2canvas==='undefined'||typeof window.jspdf==='undefined'){ showToast("PDF 套件尚未載入，請稍後再試"); return; }
+    html2canvas(exportArea,{scale:2,useCORS:true,width:1500,windowWidth:1500}).then(function(canvas){
+      var imgData=canvas.toDataURL('image/png');
+      var jsPDFCtor=window.jspdf.jsPDF;
+      var pdf=new jsPDFCtor('l','mm','a4');
+      var pdfWidth=297, pdfHeight=210, margin=5;
+      var printableWidth=pdfWidth-(margin*2); var printableHeight=pdfHeight-(margin*2);
+      var imgWidth=printableWidth; var imgHeight=(canvas.height*imgWidth)/canvas.width;
+      if(imgHeight>printableHeight){ imgHeight=printableHeight; imgWidth=(canvas.width*imgHeight)/canvas.height; }
+      pdf.addImage(imgData,'PNG',margin,margin,imgWidth,imgHeight);
+      pdf.save('麥德加饅頭_苗栗店_'+year+'年'+month+'月排班表.pdf');
+      exportArea.innerHTML='';
+    }).catch(function(err){ console.error("PDF Export error:",err); showToast("PDF 生成失敗，請重試"); });
+  },300);
 }
+function handleDateChange(){
+  lastRenderError='';
+  selectedAuditDetail=null;
+  updateTitle(); initTable(); runAudit();
+}
+window.addEventListener('DOMContentLoaded', function(){
+  loadAllFromStorage();
+  handleDateChange();
+  document.getElementById('yearSelect').addEventListener('change', handleDateChange);
+  document.getElementById('monthSelect').addEventListener('change', handleDateChange);
+  document.getElementById('newStaffNameInput').addEventListener('keydown', function(e){ if(e.key==='Enter') confirmAddNewStaff(); });
+});
 </script>
 </body>
 </html>
+
