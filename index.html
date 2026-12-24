@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>苗栗店 - 麥德加專業饅頭 輪休排班管理系統</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root {
+  color-scheme:light;
   --primary-bg:#f5f0eb;
   --header-bg:#6e3a1e;
   --header-text:#ffffff;
@@ -35,21 +36,6 @@
   --card-bg:#ffffff;
   --body-text:#333333;
   --sticky-bg:#ffffff;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --primary-bg:#1c1917;
-    --border-color:#57534e;
-    --card-bg:#292524;
-    --body-text:#e7e5e4;
-    --sticky-bg:#292524;
-    --table-header:#44403c;
-    --table-header-text:#fde68a;
-    --shift-bg:#3f3f46;
-    --shift-text:#f4f4f5;
-    --summary-bg:#422006;
-    --summary-text:#fde68a;
-  }
 }
 * {
   box-sizing:border-box;
@@ -338,11 +324,6 @@ button,select,input {
   color:#6e3a1e;
   font-size:1rem;
 }
-@media (prefers-color-scheme: dark) {
-  .table-title-bar {
-    color:#fbbf24;
-  }
-}
 .table-container {
   overflow-x:auto;
   background:var(--card-bg);
@@ -392,11 +373,6 @@ th {
   font-size:.82rem;
   font-weight:bold;
   color:#6e3a1e;
-}
-@media (prefers-color-scheme: dark) {
-  .staff-name-text {
-    color:#fbbf24;
-  }
 }
 .btn-query-rest {
   background:#059669;
@@ -474,12 +450,6 @@ th.col-sticky {
   vertical-align:middle;
   text-align:center;
 }
-@media (prefers-color-scheme: dark) {
-  .cell-summary-col {
-    background-color:#3f3f46;
-    color:#f4f4f5;
-  }
-}
 .summary-row {
   background-color:var(--summary-bg);
   color:var(--summary-text);
@@ -550,11 +520,6 @@ th.col-sticky {
   margin-bottom:6px;
   font-size:.92rem;
 }
-@media (prefers-color-scheme: dark) {
-  .audit-title {
-    color:#fbbf24;
-  }
-}
 .audit-list {
   font-size:.85rem;
   line-height:1.6;
@@ -582,12 +547,17 @@ th.col-sticky {
 .modal-content {
   background:white;
   color:#333;
+  color-scheme:light;
   border-radius:10px;
   width:100%;
   max-width:480px;
   max-height:90vh;
   overflow-y:auto;
   box-shadow:0 10px 25px rgba(0,0,0,.2);
+}
+.modal-content select,.modal-content input {
+  color:#333;
+  background:#fff;
 }
 .modal-header {
   background:#6e3a1e;
@@ -642,6 +612,8 @@ th.col-sticky {
   border-radius:4px;
   border:1px solid #ccc;
   flex:1;
+  color:#333;
+  background:#fff;
 }
 .btn-add-mutex {
   background:#b45309;
@@ -697,11 +669,21 @@ th.col-sticky {
   font-size:.85rem;
   flex-wrap:wrap;
 }
-.staff-target-inputs select {
-  padding:4px;
-  border:1px solid #ccc;
+.staff-target-inputs input[type="number"] {
+  width:64px;
+  padding:6px 4px;
+  border:1px solid #9ca3af;
   border-radius:4px;
-  background:white;
+  background:#fff;
+  color:#333;
+  font-size:1rem;
+  font-weight:bold;
+  text-align:center;
+  min-height:40px;
+}
+.staff-target-inputs input[type="number"]:disabled {
+  background:#f3f4f6;
+  color:#6b7280;
 }
 .btn-toggle-limit {
   padding:3px 10px;
@@ -1056,6 +1038,12 @@ function ensureMonthData(monthKey){
   } else {
     m.staffList=m.staffList.filter(function(st){ return st && typeof st.name==='string' && st.name.trim()!==''; });
     if(m.staffList.length===0) m.staffList=createDefaultStaffList();
+    m.staffList.forEach(function(st){
+      st.minRest=normalizeDayValue(st.minRest);
+      st.maxRest=normalizeDayValue(st.maxRest);
+      if(st.minRest>st.maxRest) st.minRest=st.maxRest;
+      st.enableLimits=(st.enableLimits===true);
+    });
   }
   if(!Array.isArray(m.mutexRules)) m.mutexRules=createDefaultMutexRules();
   return m;
@@ -1599,12 +1587,24 @@ function openRuleModal(){
   document.getElementById('ruleModal').style.display='flex';
 }
 function closeRuleModal(){ document.getElementById('ruleModal').style.display='none'; }
-function generateDayOptions(selectedVal){
-  var opts='';
-  for(var i=0;i<=31;i++){ opts+='<option value="'+i+'" '+(i===selectedVal?'selected':'')+'>'+i+'</option>'; }
-  return opts;
+function normalizeDayValue(val){
+  var n=parseInt(val,10);
+  if(isNaN(n)) return 6;
+  if(n<0) return 0;
+  if(n>31) return 31;
+  return n;
+}
+// 重畫規則視窗（開/關、增刪互斥）前，先把已輸入的天數存回資料，避免打好的數字被洗掉
+function syncRuleInputsToStaff(){
+  getCurrentMonthData().staffList.forEach(function(s, idx){
+    var minEl=document.getElementById('min_'+idx); var maxEl=document.getElementById('max_'+idx);
+    if(minEl && minEl.value!=='') s.minRest=normalizeDayValue(minEl.value);
+    if(maxEl && maxEl.value!=='') s.maxRest=normalizeDayValue(maxEl.value);
+    if(s.minRest>s.maxRest) s.minRest=s.maxRest;
+  });
 }
 function toggleStaffLimit(idx){
+  syncRuleInputsToStaff();
   var mData=getCurrentMonthData();
   mData.staffList[idx].enableLimits=!mData.staffList[idx].enableLimits;
   renderRulesModal();
@@ -1632,7 +1632,7 @@ function renderRulesModal(){
     var btnText=isEnabled?'開':'關';
     var card=document.createElement('div'); card.className='staff-target-card';
     card.innerHTML='<div style="display:flex;align-items:center;gap:8px;"><b></b><button type="button" class="btn-toggle-limit '+btnClass+'">'+btnText+'</button></div>'
-      +'<div class="staff-target-inputs">最少 <select id="min_'+idx+'" '+(isEnabled?'':'disabled')+'>'+generateDayOptions(s.minRest)+'</select> 天，最多 <select id="max_'+idx+'" '+(isEnabled?'':'disabled')+'>'+generateDayOptions(s.maxRest)+'</select> 天</div>';
+      +'<div class="staff-target-inputs">最少 <input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="31" step="1" id="min_'+idx+'" value="'+normalizeDayValue(s.minRest)+'" aria-label="'+escapeHtml(s.name)+'最少休假天數" '+(isEnabled?'':'disabled')+'> 天，最多 <input type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="31" step="1" id="max_'+idx+'" value="'+normalizeDayValue(s.maxRest)+'" aria-label="'+escapeHtml(s.name)+'最多休假天數" '+(isEnabled?'':'disabled')+'> 天</div>';
     card.querySelector('b').innerText=s.name;
     card.querySelector('.btn-toggle-limit').onclick=(function(i){ return function(){ toggleStaffLimit(i); }; })(idx);
     staffTargetList.appendChild(card);
@@ -1644,10 +1644,12 @@ function addMutex(){
   if(a===b){ showToast("請選擇不同的兩人"); return; }
   var exists=mData.mutexRules.some(function(r){ return (r.a===a&&r.b===b)||(r.a===b&&r.b===a); });
   if(exists){ showToast("此互斥組合已存在"); return; }
+  syncRuleInputsToStaff();
   mData.mutexRules.push({a:a,b:b});
   renderRulesModal(); refreshTableStyles(); runAudit();
 }
 function removeMutex(idx){
+  syncRuleInputsToStaff();
   var mData=getCurrentMonthData();
   mData.mutexRules.splice(idx,1);
   renderRulesModal(); refreshTableStyles(); runAudit();
@@ -1656,10 +1658,8 @@ function saveRules(){
   var mData=getCurrentMonthData();
   mData.staffList.forEach(function(s, idx){
     var minEl=document.getElementById('min_'+idx); var maxEl=document.getElementById('max_'+idx);
-    var minVal=minEl?parseInt(minEl.value,10):s.minRest;
-    var maxVal=maxEl?parseInt(maxEl.value,10):s.maxRest;
-    if(isNaN(minVal)) minVal=6;
-    if(isNaN(maxVal)) maxVal=6;
+    var minVal=(minEl && minEl.value!=='')?normalizeDayValue(minEl.value):normalizeDayValue(s.minRest);
+    var maxVal=(maxEl && maxEl.value!=='')?normalizeDayValue(maxEl.value):normalizeDayValue(s.maxRest);
     if(minVal>maxVal) minVal=maxVal;
     s.minRest=minVal; s.maxRest=maxVal;
   });
